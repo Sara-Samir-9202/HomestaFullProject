@@ -1,3 +1,4 @@
+using HomeFinish.Application.Category;
 using HomeFinish.Application.Review;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
@@ -6,7 +7,10 @@ using HomeFinish.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Project.Core.AutoMapper;
 using System;
+
+
 
 namespace HomeFinish.Presentation
 {
@@ -15,6 +19,11 @@ namespace HomeFinish.Presentation
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+
+            builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+
+
             builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(AppDomain.CurrentDomain.Load("HomeFinish.Application")));
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
@@ -25,7 +34,9 @@ namespace HomeFinish.Presentation
 
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
-        
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+
             builder.Services.AddControllers()
             .AddJsonOptions(options =>
             {
