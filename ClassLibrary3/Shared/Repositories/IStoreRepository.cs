@@ -1,0 +1,9 @@
+using HomeFinish.Domain.Entities;
+
+namespace HomeFinish.Domain.Shared.Repositories
+{
+    public interface IStoreRepository : IGenericRepository<Store>
+    {
+        Task<Store?> GetStoreWithProducts(int id);
+    }
+}

@@ -1,0 +1,6 @@
+@HomeFinish.Presentation_HostAddress = http://localhost:5092
+
+GET {{HomeFinish.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
