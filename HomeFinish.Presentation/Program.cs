@@ -1,3 +1,5 @@
+using System;
+using HomeFinish.Application.Mapper;
 using HomeFinish.Application.Review;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
@@ -6,7 +8,7 @@ using HomeFinish.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeFinish.Presentation
 {
@@ -25,14 +27,16 @@ namespace HomeFinish.Presentation
 
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
-        
+            // AutoMapper
+            builder.Services.AddAutoMapper(x => x.AddProfile(new DomainProfile()));
+
             builder.Services.AddControllers()
             .AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
             });
+            
 
-           
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
