@@ -4,10 +4,10 @@ namespace HomeFinish.Domain.Shared.Repositories
 {
     public interface IUserRepository
     {
-        Task<IEnumerable<User>> GetAllAsync();
-        Task<User> GetByIdAsync(int id);
-        Task AddAsync(User user);
-        Task UpdateAsync(User user);
-        Task DeleteAsync(int id);
+        Task<User?> GetByIdAsync(string id);
+        Task<List<User>> GetAllAsync();
+        Task<User> AddAsync(User user);
+        Task<User> UpdateAsync(User user);
+        Task<bool> DeleteAsync(string id);
     }
 }

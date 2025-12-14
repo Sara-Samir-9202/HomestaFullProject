@@ -23,4 +23,8 @@
     <ProjectReference Include="..\ClassLibrary4\HomeFinish.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="WWWroot\" />
+  </ItemGroup>
+
 </Project>

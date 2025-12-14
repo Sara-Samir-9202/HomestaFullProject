@@ -1,11 +1,8 @@
-using System;
 using HomeFinish.Application.Mapper;
-using HomeFinish.Application.Review;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Infrastructure.Repositories;
-using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,46 +14,73 @@ namespace HomeFinish.Presentation
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(AppDomain.CurrentDomain.Load("HomeFinish.Application")));
 
-            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            builder.Services.AddScoped<IOrderRepo, OrderRepo>();
-            builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
-            builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
-            builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
-
-            builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
-            builder.Services.AddScoped<ICartRepository, CartRepository>();
-            // AutoMapper
-            builder.Services.AddAutoMapper(x => x.AddProfile(new DomainProfile()));
-
-            builder.Services.AddControllers()
-            .AddJsonOptions(options =>
-            {
-                options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-            });
-            
-
-
-            builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-
-            #region Db Context
-            var connectionString = builder.Configuration.GetConnectionString("HomeFinishConnection") ?? throw new InvalidOperationException("Connection string 'HomeFinishConnection' not found.");
+            // =======================
+            // Connection String & DbContext
+            // =======================
+            var connectionString = builder.Configuration.GetConnectionString("HomeFinishConnection")
+                ?? throw new InvalidOperationException("Connection string 'HomeFinishConnection' not found.");
 
             builder.Services.AddDbContext<HomeFinishDbContext>(options =>
                 options.UseSqlServer(connectionString));
 
+            // =======================
+            // Identity
+            // =======================
             builder.Services.AddIdentity<User, IdentityRole>()
                 .AddEntityFrameworkStores<HomeFinishDbContext>()
                 .AddDefaultTokenProviders();
-            #endregion
 
+            // =======================
+            // MediatR
+            // =======================
+            builder.Services.AddMediatR(cfg =>
+                cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
+
+            // =======================
+            // Repositories
+            // =======================
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IOrderRepo, OrderRepo>();
+            builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
+            builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+            builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
+            builder.Services.AddScoped<ICartRepository, CartRepository>();
+
+            // =======================
+            // AutoMapper
+            // =======================
+            builder.Services.AddAutoMapper(x => x.AddProfile(new DomainProfile()));
+
+            // =======================
+            // Controllers & JSON options
+            // =======================
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+                });
+
+            // =======================
+            // Swagger
+            // =======================
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
+
+            // =======================
+            // Build the App
+            // =======================
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // =======================
+            // WebRootPath
+            // =======================
+            builder.Environment.WebRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+
+            // =======================
+            // HTTP Request Pipeline
+            // =======================
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -64,7 +88,6 @@ namespace HomeFinish.Presentation
             }
 
             app.UseHttpsRedirection();
-
             app.UseAuthentication();
             app.UseAuthorization();
 
