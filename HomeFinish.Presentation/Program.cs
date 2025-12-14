@@ -1,3 +1,4 @@
+using HomeFinish.Application.Review;
 using HomeFinish.Application.Mapper;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
@@ -5,7 +6,11 @@ using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Project.Core.AutoMapper;
+using System;
 using Microsoft.Extensions.DependencyInjection;
+
+
 
 namespace HomeFinish.Presentation
 {
@@ -47,6 +52,7 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
+        
 
             // =======================
             // AutoMapper
