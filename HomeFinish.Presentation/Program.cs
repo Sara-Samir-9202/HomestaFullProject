@@ -53,7 +53,7 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 
             // =======================
