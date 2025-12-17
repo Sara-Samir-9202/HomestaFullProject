@@ -15,9 +15,11 @@ namespace HomeFinish.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<PackageItem>> GetAllAsync()
+        public async Task<IEnumerable<PackageItem>> GetAllAsync(int packageId)
         {
-            return await _context.PackageItems.ToListAsync();
+            return await _context.PackageItems
+                .Where(pi => pi.PackageId == packageId)
+                .ToListAsync();
         }
 
         public async Task<PackageItem> GetByIdAsync(int id)

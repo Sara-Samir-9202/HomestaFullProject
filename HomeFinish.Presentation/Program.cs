@@ -54,6 +54,8 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IPackageRepository,PackageRepository>();
+            builder.Services.AddScoped<IPackageItemRepository,PackageItemRepository>();
 
 
             // =======================
@@ -89,11 +91,15 @@ namespace HomeFinish.Presentation
             // =======================
             // HTTP Request Pipeline
             // =======================
-            if (app.Environment.IsDevelopment())
-            {
+           
+            
                 app.UseSwagger();
-                app.UseSwaggerUI();
-            }
+            app.UseSwaggerUI(
+                c => {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "HomeFinish API V1");
+                 
+                });
+            
 
             app.UseHttpsRedirection();
             app.UseAuthentication();
