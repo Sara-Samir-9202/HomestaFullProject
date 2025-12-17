@@ -1,14 +1,15 @@
-using HomeFinish.Application.Review;
 using HomeFinish.Application.Mapper;
+using HomeFinish.Application.ProductImage.Commands.Handlers;
+using HomeFinish.Application.Review;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 //using HomeFinish.Core.Autompper;
 using System;
-using Microsoft.Extensions.DependencyInjection;
 
 
 
@@ -54,8 +55,11 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 
-
+            //using MediatR for ProductImageCommandHandler
+            builder.Services.AddMediatR(cfg =>
+            cfg.RegisterServicesFromAssembly(typeof(ProductImageCommandHandler).Assembly));
             // =======================
             // AutoMapper
             // =======================
@@ -98,7 +102,8 @@ namespace HomeFinish.Presentation
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
-
+            //for image serving
+            app.UseStaticFiles();
             app.MapControllers();
 
             app.Run();

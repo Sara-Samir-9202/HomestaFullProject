@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Folder Include="WWWroot\" />
+    <Folder Include="wwwroot\product-images\" />
   </ItemGroup>
 
 </Project>

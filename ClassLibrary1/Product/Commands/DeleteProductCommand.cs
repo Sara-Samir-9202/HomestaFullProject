@@ -3,12 +3,8 @@
 
 namespace HomeFinish.Application.Product.Commands
 {
-    public class DeleteProductCommand : IRequest<string>
+    public record DeleteProductCommand(int productId) : IRequest<bool>
     {
-        public int ProductId { get; set; }
-        public DeleteProductCommand(int productId)
-        {
-            ProductId = productId;
-        }
+        //public int ProductId { get; set; }
     }
 }

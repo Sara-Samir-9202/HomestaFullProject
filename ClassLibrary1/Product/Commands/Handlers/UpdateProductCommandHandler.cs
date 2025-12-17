@@ -24,7 +24,7 @@ namespace HomeFinish.Application.Product.Commands.Handlers
             {
                 var product = await _productRepository.GetProductByIdAsync(request.productId);
                 if (product == null) return "product Not Found";
-                var productMapper = _mapper.Map(request.productDTO, product);
+                var productMapper = _mapper.Map(request.ProductDTO, product);
                 _productRepository.Update(productMapper);
                 await _productRepository.SaveAsync();
                 return "Success";

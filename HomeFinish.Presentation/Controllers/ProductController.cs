@@ -1,6 +1,7 @@
 ﻿using HomeFinish.Application.Order.Commands;
 using HomeFinish.Application.Order.Queries;
 using HomeFinish.Application.Product.Commands;
+using HomeFinish.Application.Product.DTOs;
 using HomeFinish.Application.Product.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -18,22 +19,22 @@ namespace HomeFinish.Presentation.Controllers
             _mediator = mediator;
         }
         [HttpPost("Create")]
-        public async Task<IActionResult> Create(CreateProductCommand productCommand)
+        public async Task<IActionResult> Create(ProductDTO dto)
         {
-            var response = await _mediator.Send(productCommand);
+            var response = await _mediator.Send(new CreateProductCommand(dto));
             return Ok(response);
         }
         [HttpPut("Update")]
-        public async Task<IActionResult> Update(UpdateProductCommand productCommand)
+        public async Task<IActionResult> Update(int id, ProductDTO dto)
         {
-            var response = await _mediator.Send(productCommand);
+            var response = await _mediator.Send(new UpdateProductCommand(id,dto));
             return Ok(response);
         }
         [HttpDelete("Delete")]
-        public async Task<IActionResult> Delete(DeleteProductCommand productCommand)
+        public async Task<bool> Delete(int productId)
         {
-            var response = await _mediator.Send(productCommand);
-            return Ok(response);
+            var response = await _mediator.Send(new DeleteProductCommand (productId));
+            return response;
         }
         [HttpGet("GetAllProducts")]
         public async Task<IActionResult> GetAllProducts()
@@ -42,10 +43,10 @@ namespace HomeFinish.Presentation.Controllers
             return Ok(response);
         }
         [HttpGet("GetProductById/{id}")]
-        public async Task<IActionResult> GetProductById(int id)
+        public async Task<ProductDTO> GetProductById(int id)
         {
             var response = await _mediator.Send(new GetProductByIdQuery(id));
-            return Ok(response);
+            return response;
         }
     }
 }
