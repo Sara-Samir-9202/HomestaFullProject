@@ -11,8 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 //using HomeFinish.Core.Autompper;
 using System;
 
-
-
 namespace HomeFinish.Presentation
 {
     public class Program
@@ -38,6 +36,7 @@ namespace HomeFinish.Presentation
                 .AddDefaultTokenProviders();
 
             // =======================
+            // Repositories
             // MediatR
             // =======================
             builder.Services.AddMediatR(cfg =>
@@ -54,6 +53,8 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+     
+            builder.Services.AddScoped<IStoreProductRepository, StoreProductRepository>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 
@@ -65,6 +66,12 @@ namespace HomeFinish.Presentation
             // AutoMapper
             // =======================
             builder.Services.AddAutoMapper(x => x.AddProfile(new DomainProfile()));
+
+            // =======================
+            // MediatR
+            // =======================
+            builder.Services.AddMediatR(cfg =>
+                cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
 
             // =======================
             // Controllers & JSON options
@@ -82,14 +89,30 @@ namespace HomeFinish.Presentation
             builder.Services.AddSwaggerGen();
 
             // =======================
-            // Build the App
+            // Build the App -             !
             // =======================
             var app = builder.Build();
 
             // =======================
-            // WebRootPath
+            // Test Services (                  )
             // =======================
-            builder.Environment.WebRootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            try
+            {
+                using var scope = app.Services.CreateScope();
+                var services = scope.ServiceProvider;
+                Console.WriteLine("? Testing services...");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("???            :");
+                Console.WriteLine(ex.Message);
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine("        :");
+                    Console.WriteLine(ex.InnerException.Message);
+                }
+                throw;
+            }
 
             // =======================
             // HTTP Request Pipeline
