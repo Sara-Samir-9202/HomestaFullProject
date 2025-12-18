@@ -2,7 +2,7 @@
 using HomeFinish.Application.Category.Dtos;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
-using MediatR;
+
 using System.Threading;
 using System.Threading.Tasks;
 

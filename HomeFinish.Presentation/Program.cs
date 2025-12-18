@@ -1,4 +1,4 @@
-using HomeFinish.Application.Mapper;
+﻿using HomeFinish.Application.Mapper;
 using HomeFinish.Application.ProductImage.Commands.Handlers;
 using HomeFinish.Application.Review;
 using HomeFinish.DataAccess;
@@ -43,10 +43,10 @@ namespace HomeFinish.Presentation
             builder.Services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
 
-            // =======================
-            // Repositories
+            /// Repositories
             // =======================
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IStoreRepository, StoreRepository>();  // << مهم
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IOrderRepo, OrderRepo>();
             builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
@@ -56,6 +56,7 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
+
 
             //using MediatR for ProductImageCommandHandler
             builder.Services.AddMediatR(cfg =>
