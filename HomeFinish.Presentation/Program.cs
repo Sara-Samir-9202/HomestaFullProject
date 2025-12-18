@@ -1,13 +1,15 @@
+﻿using HomeFinish.Application.Mapper;
+using HomeFinish.Application.ProductImage.Commands.Handlers;
 using HomeFinish.Application.Review;
-using HomeFinish.Application.Mapper;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
 using Microsoft.Extensions.DependencyInjection;
+//using HomeFinish.Core.Autompper;
+using System;
 
 namespace HomeFinish.Presentation
 {
@@ -35,8 +37,15 @@ namespace HomeFinish.Presentation
 
             // =======================
             // Repositories
+            // MediatR
+            // =======================
+            builder.Services.AddMediatR(cfg =>
+                cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
+
+            /// Repositories
             // =======================
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IStoreRepository, StoreRepository>();  // << مهم
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IOrderRepo, OrderRepo>();
             builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
@@ -46,6 +55,13 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
      
             builder.Services.AddScoped<IStoreProductRepository, StoreProductRepository>();
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
+
+
+            //using MediatR for ProductImageCommandHandler
+            builder.Services.AddMediatR(cfg =>
+            cfg.RegisterServicesFromAssembly(typeof(ProductImageCommandHandler).Assembly));
             // =======================
             // AutoMapper
             // =======================
@@ -110,6 +126,8 @@ namespace HomeFinish.Presentation
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();
+            //for image serving
+            app.UseStaticFiles();
             app.MapControllers();
 
             app.Run();
