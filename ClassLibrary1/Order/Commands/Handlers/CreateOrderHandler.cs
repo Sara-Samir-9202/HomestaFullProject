@@ -13,35 +13,40 @@ namespace HomeFinish.Application.Order.Commands.Handlers
             this._orderRepo = orderRepo;
             this._cartRepo = cartRepo;
         }
-        public async Task<int> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
-        {
-            var cart = await _cartRepo.GetUserCart(request.UserId);
-            if (cart == null || !cart.CartItems.Any())
-                throw new Exception("Cart is Empty");
-            var order = new HomeFinish.Domain.Entities.Order
-            {
-                UserId = request.UserId,
-                OrderDate = DateTime.Now,
-                Status = OrderStatus.Pending,
-                PaymentMethod = request.PaymentMethod,
-                OrderItems = new List<OrderItem>()
 
-            };
-            foreach (var item in cart.CartItems)
-            {
-                order.OrderItems.Add(new OrderItem
-                {
-                    StoreProductId = item.StoreProductId,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.StoreProduct.Price
-                });
-            }
-            order.TotalPrice = order.OrderItems.Sum(i => i.UnitPrice * i.Quantity);
-            await _orderRepo.AddAsync(order);
-            await _orderRepo.SaveAsync();
-            await _cartRepo.ClearCart(request.UserId);
-            await _cartRepo.SaveAsync();
-            return order.OrderId;
+        public Task<int> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
         }
+        /* public async Task<int> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
+{
+    var cart = await _cartRepo.GetUserCart(request.UserId);
+    if (cart == null || !cart.CartItems.Any())
+        throw new Exception("Cart is Empty");
+    var order = new HomeFinish.Domain.Entities.Order
+    {
+        UserId = request.UserId,
+        OrderDate = DateTime.Now,
+        Status = OrderStatus.Pending,
+        PaymentMethod = request.PaymentMethod,
+        OrderItems = new List<OrderItem>()
+
+    };
+    foreach (var item in cart.CartItems)
+    {
+        order.OrderItems.Add(new OrderItem
+        {
+            StoreProductId = item.StoreProductId,
+            Quantity = item.Quantity,
+            UnitPrice = item.StoreProduct.Price
+        });
+    }
+    order.TotalPrice = order.OrderItems.Sum(i => i.UnitPrice * i.Quantity);
+    await _orderRepo.AddAsync(order);
+    await _orderRepo.SaveAsync();
+    await _cartRepo.ClearCart(request.UserId);
+    await _cartRepo.SaveAsync();
+    return order.OrderId;
+}*/
     }
 }

@@ -24,10 +24,10 @@
         public decimal TotalPrice { get; set; }
 
         public paymentMethod PaymentMethod { get; set; }
-        public string UserId { get; set; }
+        public string? UserId { get; set; }
         //fk
-        public User User { get; set; }
-        public ICollection<OrderItem> OrderItems { get; set; }
+        public User? User { get; set; }
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
 
 
