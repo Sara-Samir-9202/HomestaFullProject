@@ -2,7 +2,7 @@
 using HomeFinish.Application.Category.Dtos;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
-using MediatR;
+
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,7 +21,7 @@ namespace HomeFinish.Application.Category.Commands.Handler
 
         public async Task<CategoryDto> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
         {
-            
+
             var categoryEntity = await _categoryRepository.GetByIdAsync(request.Dto.CategoryId);
 
             if (categoryEntity == null)
@@ -29,10 +29,10 @@ namespace HomeFinish.Application.Category.Commands.Handler
                 return null!;
             }
 
-          
+
             _mapper.Map(request.Dto, categoryEntity);
 
-          
+
             _categoryRepository.Update(categoryEntity);
             await _categoryRepository.SaveAsync();
 

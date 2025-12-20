@@ -29,6 +29,14 @@ namespace Project.Api.Controllers.Category
             var result = await _mediator.Send(new GetCategoryByIdQuery(id));
             return Ok(result);
         }
+
+        [HttpGet("by-SubCategory/{SubCategoryId}")]
+        public async Task<IActionResult> GetCategoryBySubCategoryIdAsync(int SubCategoryId)
+        {
+            var result = await _mediator.Send(new GetCategoryBySubCategoryIdQuery(SubCategoryId));
+
+            return Ok(result);
+        }
         [HttpPost]
         public async Task<IActionResult> Add([FromForm] CreateCategoryCommand command)
         {

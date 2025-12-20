@@ -4,8 +4,8 @@ using MediatR;
 
 namespace HomeFinish.Application.Product.Commands
 {
-    public class CreateProductCommand : IRequest<string>
+    public record CreateProductCommand(ProductDTO productDTO) : IRequest<string>
     {
-        public ProductDTO productDTO { get; set; }
+        //public ProductDTO productDTO { get; set; }
     }
 }

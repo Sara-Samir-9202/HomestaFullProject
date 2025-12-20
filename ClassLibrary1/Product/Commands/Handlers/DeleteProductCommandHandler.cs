@@ -5,7 +5,7 @@ using MediatR;
 
 namespace HomeFinish.Application.Product.Commands.Handlers
 {
-    public class DeleteProductCommandHandler : IRequestHandler<DeleteProductCommand, string>
+    public class DeleteProductCommandHandler : IRequestHandler<DeleteProductCommand, bool>
     {
         private readonly IProductRepository _productRepository;
         private readonly IMapper _mapper;
@@ -15,22 +15,22 @@ namespace HomeFinish.Application.Product.Commands.Handlers
             IMapper mapper
             )
         {
-            _mapper = mapper;
+
             _productRepository = productRepository;
         }
-        public async Task<string> Handle(DeleteProductCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(DeleteProductCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var product = await _productRepository.GetByIdAsync(request.ProductId);
-                if (product == null) return "product Not Found";
+                var product = await _productRepository.GetByIdAsync(request.productId);
+                if (product == null) return false;
                 _productRepository.Delete(product);
                 await _productRepository.SaveAsync();
-                return "Success";
+                return true;
             }
             catch (Exception e)
             {
-                return "Failed :" + e.Message;
+                throw new Exception("Failed :" + e.Message);
             }
         }
     }
