@@ -11,6 +11,9 @@ namespace HomeFinish.Domain.Entities
         public int SubCategoryId { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
+        public string Color { get; set; }
+        public decimal Price { get; set; }
+        public int Rating { get; set; }
         public SubCategory SubCategory { get; set; }
         public ICollection<StoreProduct> StoreProducts { get; set; }
         public ICollection<ProductImage> ProductImage { get; set; }

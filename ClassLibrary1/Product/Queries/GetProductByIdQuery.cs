@@ -8,12 +8,9 @@ using System.Threading.Tasks;
 
 namespace HomeFinish.Application.Product.Queries
 {
-    public class GetProductByIdQuery : IRequest<ProductDTO>
+    public record GetProductByIdQuery (int Id): IRequest<ProductDTO>
     {
-        public int Id { get; set; }
-        public GetProductByIdQuery(int id)
-        {
-            Id = id;
-        }
+        //public int Id { get; set; }
+
     }
 }

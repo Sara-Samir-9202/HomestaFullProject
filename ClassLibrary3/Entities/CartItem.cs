@@ -17,7 +17,8 @@ namespace HomeFinish.Domain.Entities
         public int Quantity { get; set; }
 
         // Relationships
-        public Cart Cart { get; set; }
-        public StoreProduct StoreProduct { get; set; }
+        public Cart? Cart { get; set; }
+        public StoreProduct? StoreProduct { get; set; }
+
     }
 }

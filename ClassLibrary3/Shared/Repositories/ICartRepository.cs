@@ -1,10 +1,23 @@
-using HomeFinish.Domain.Entities;
+﻿using HomeFinish.Domain.Entities;
 
 namespace HomeFinish.Domain.Shared.Repositories
 {
-    public interface ICartRepository : IGenericRepository<Cart>
+    public interface ICartRepository
     {
-        Task<Cart?> GetUserCart(string userId);
-        Task ClearCart(string userId);
+        Task<Cart?> GetCartByUserIdAsync(string userId);
+        Task<Cart?> GetCartWithItemsAsync(string userId);
+
+        Task<bool> CartExistsAsync(string userId);
+
+        Task ClearCartAsync(int cartId);
+        Task CreateCartAsync(string userId);
+
+        Task<int> GetCartItemsCountAsync(int cartId);
+        Task<Cart?> GetActiveCartByUserIdAsync(string userId);
+        Task AddAsync(Cart cart);
+    
+        Task SaveAsync();
+        Task GetUserCart(string userId);
+   
     }
 }

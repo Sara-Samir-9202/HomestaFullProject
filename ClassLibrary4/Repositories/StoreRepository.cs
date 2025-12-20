@@ -1,15 +1,29 @@
-using HomeFinish.DataAccess;
+﻿using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
-
-
 using HomeFinish.Domain.Shared.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace HomeFinish.Infrastructure.Repositories
 {
     public class StoreRepository : GenericRepository<Store>, IStoreRepository
     {
         public StoreRepository(HomeFinishDbContext context) : base(context) { }
+
+        public async Task<Store> GetByIdAsync(int? storeId)
+        {
+            if (storeId == null)
+                throw new ArgumentException("Store ID لا يمكن أن يكون null");
+
+            var store = await _context.Stores
+                .FirstOrDefaultAsync(s => s.StoreId == storeId);
+
+            if (store == null)
+                throw new Exception("المتجر غير موجود");
+
+            return store;
+        }
+
+
 
         public async Task<Store?> GetStoreWithProducts(int id)
         {
