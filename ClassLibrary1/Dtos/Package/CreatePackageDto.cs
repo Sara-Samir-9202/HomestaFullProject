@@ -8,5 +8,8 @@ namespace HomeFinish.Application.Dtos.Package
 {
     public class CreatePackageDto
     {
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public List<CreatePackageItemDto> Items { get; set; }
     }
 }

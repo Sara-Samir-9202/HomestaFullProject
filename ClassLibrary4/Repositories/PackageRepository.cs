@@ -23,13 +23,14 @@ namespace HomeFinish.Infrastructure.Repositories
 
         public async Task<Package> GetByIdAsync(int id)
         {
-            return await _context.Packages.FindAsync(id);
+            return await _context.Packages.Include(p=>p.Items).ThenInclude(I=>I.Product).FirstOrDefaultAsync(p=>p.PackageId==id);
         }
 
-        public async Task AddAsync(Package package)
+        public async Task<Package> AddAsync(Package package)
         {
-            await _context.Packages.AddAsync(package);
+            _context.Packages.Add(package);
             await _context.SaveChangesAsync();
+            return package;
         }
 
         public async Task UpdateAsync(Package package)

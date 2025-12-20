@@ -1,6 +1,9 @@
-﻿using HomeFinish.Domain.Entities;
+﻿using HomeFinish.Application.Dtos.Package;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
 
 namespace HomeFinish.Presentation.Controllers
 {
@@ -16,27 +19,84 @@ namespace HomeFinish.Presentation.Controllers
             _packageItemRepository = packageItemRepository;
         }
 
+        
         [HttpGet]
         public async Task<IActionResult> GetAllPackages()
         {
             var packages = await _packageRepository.GetAllAsync();
-            return Ok(packages);
+
+            var result = packages.Select(p => new PackageDto
+            {
+                Id = p.PackageId,
+                Name = p.Name,
+                TotalPrice = p.Price,
+                ItemsCount = p.Items.Count
+            }).ToList();
+
+            return Ok(result);
         }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPackageById(int id)
         {
             var package = await _packageRepository.GetByIdAsync(id);
+
+
             if (package == null)
             {
                 return NotFound();
             }
-            return Ok(package);
+            var result = new PackageDetails
+            {
+                Id = package.PackageId,
+                Name = package.Name,
+                TotalPrice = package.Price,
+                Items = package.Items.Select(i => new PackageItemDto
+                {
+                    PackageItemId = i.PackageItemId,
+                    Description = i.Description,
+                    ProductName = i.Product.Name,
+                    Quantity = i.Quantity,
+                    ProductId = i.ProductId
+                }).ToList()
+            };
+            return Ok(result);
         }
         [HttpPost]
-        public async Task<IActionResult> CreatePackage([FromBody] Package package)
+        public async Task<IActionResult> CreatePackage([FromBody] CreatePackageDto packageDto)
         {
-            await _packageRepository.AddAsync(package);
-            return CreatedAtAction(nameof(GetPackageById), new { id = package.PackageId }, package);
+            if(packageDto == null)
+            {
+                return BadRequest("Invalid Data");
+            }
+            var package = new Package
+            {
+                Name = packageDto.Name,
+                Price = packageDto.Price,
+                Items = packageDto.Items?.Select(i => new PackageItem
+                {
+                    ProductId = i.ProductId,
+                    Description = i.Description,
+                    Quantity = i.Quantity
+                }).ToList() ?? new List<PackageItem>()
+            };
+            var createdPackage = await _packageRepository.AddAsync(package);
+            var result = new PackageDetails
+            {
+                Id = createdPackage.PackageId,
+                Name = createdPackage.Name,
+                TotalPrice = createdPackage.Price,
+                Items = createdPackage.Items.Select(i => new PackageItemDto
+                {
+                    ProductId = i.ProductId,
+                    ProductName = i.Product.Name, // تأكد ان Include موجود أو Product محمّل
+                    Quantity = i.Quantity,
+                    Description = i.Description
+                }).ToList()
+            };
+
+            return CreatedAtAction(nameof(GetPackageById),
+                new { id = createdPackage.PackageId }, result);
         }
         [HttpPut("id")]
         public async Task<IActionResult> UpdatePackage(int id, [FromBody] Package package)
