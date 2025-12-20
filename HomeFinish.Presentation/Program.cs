@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 //using HomeFinish.Core.Autompper;
 using System;
-
+using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 namespace HomeFinish.Presentation
 {
