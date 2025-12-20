@@ -4,6 +4,7 @@ using HomeFinish.Application.ProductImage.Commands.Handlers;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Infrastructure.Repositories;
+using HomeFinish.Presentation.ServiceCollectionExtentions;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,8 @@ namespace HomeFinish.Presentation
         {
             var builder = WebApplication.CreateBuilder(args);
 
+builder.Services
+                .AddInfrastructureServices();
 // =======================
 // DbContext
 // =======================
@@ -28,10 +31,10 @@ var connectionString = builder.Configuration.GetConnectionString("HomeFinishConn
 builder.Services.AddDbContext<HomeFinishDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// =======================
-// JWT Authentication
-// =======================
-var jwtKey = builder.Configuration["Jwt:Key"]
+            // =======================
+            // JWT Authentication
+            // =======================
+            var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT Key not found");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -52,23 +55,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// =======================
-// Repositories
-// =======================
-builder.Services.AddScoped<IAuthRepository, AuthRepository>();
-builder.Services.AddScoped<ICartRepository, CartRepository>();
-builder.Services.AddScoped<ICartItemRepository, CartItemsRepository>();
-builder.Services.AddScoped<IStoreRepository, StoreRepository>();
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IOrderRepo, OrderRepo>();
-builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
-builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
-builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
-builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
-builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
+
 builder.Services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
 
@@ -113,12 +100,9 @@ if (app.Environment.IsDevelopment())
             {
                 using var scope = app.Services.CreateScope();
                 var services = scope.ServiceProvider;
-                Console.WriteLine("? Testing services...");
             }
             catch (Exception ex)
             {
-                Console.WriteLine("???            :");
-                Console.WriteLine(ex.Message);
                 if (ex.InnerException != null)
                 {
                     Console.WriteLine("        :");

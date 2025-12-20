@@ -33,9 +33,10 @@ namespace HomeFinish.DataAccess
             base.OnModelCreating(builder);
 
             builder.ApplyConfigurationsFromAssembly(this.GetType().Assembly);
-            builder.Entity<SubCategory>()
-         .Property(sc => sc.Price)
-           .HasPrecision(18, 2);
+            //builder.Seed();
+         //   builder.Entity<SubCategory>()
+         //.Property(sc => sc.Price)
+         //  .HasPrecision(18, 2);
         }
     }
 }

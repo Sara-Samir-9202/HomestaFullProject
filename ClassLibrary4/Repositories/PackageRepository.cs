@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HomeFinish.Infrastructure.Repositories
 {
-    internal class PackageRepository: IPackageRepository
+    public class PackageRepository: IPackageRepository
     {
         private readonly HomeFinishDbContext _context;
 
