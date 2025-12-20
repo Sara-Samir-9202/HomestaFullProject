@@ -36,6 +36,7 @@ namespace HomeFinish.Presentation
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
+            builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
 
             builder.Services.AddControllers()
             .AddJsonOptions(options =>
