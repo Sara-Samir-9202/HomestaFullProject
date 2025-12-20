@@ -22,7 +22,14 @@ namespace HomeFinish.Infrastructure.Repositories
                .Where(sc => sc.CategoryId == CategoryId)
                .ToListAsync();
         }
+        public async Task<IEnumerable<SubCategory>> GetSubCategoryByProductIdAsync(int ProductId)
+        {
+            return await _context.SubCategories
+               .Where(sc => sc.Products.Any(p => p.ProductId == ProductId))
+               .ToListAsync();
+        }
 
-        
+
+
     }
 }

@@ -77,7 +77,7 @@ builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
             /// Repositories
             // =======================
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            builder.Services.AddScoped<IStoreRepository, StoreRepository>();  // << مهم
+            builder.Services.AddScoped<IStoreRepository, StoreRepository>();  // << ���
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IOrderRepo, OrderRepo>();
             builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
@@ -85,27 +85,8 @@ builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-     
-            builder.Services.AddScoped<IStoreProductRepository, StoreProductRepository>();
-            builder.Services.AddScoped<IProductRepository, ProductRepository>();
-            builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
-// =======================
-// MediatR
-// =======================
-builder.Services.AddMediatR(cfg =>
-{
-    cfg.RegisterServicesFromAssembly(typeof(AddToCartHandler).Assembly);
-    cfg.RegisterServicesFromAssembly(typeof(ProductImageCommandHandler).Assembly);
-});
-
-// =======================
-// AutoMapper
-// =======================
-builder.Services.AddAutoMapper(typeof(HomeFinish.Application.Mapper.DomainProfile));
+            builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
 
 // =======================
 // Controllers
