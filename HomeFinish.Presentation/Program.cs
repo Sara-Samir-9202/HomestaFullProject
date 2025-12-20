@@ -67,46 +67,20 @@ builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
-            // =======================
-            // Repositories
-            // MediatR
-            // =======================
-            builder.Services.AddMediatR(cfg =>
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
+builder.Services.AddMediatR(cfg =>
                 cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
 
-            /// Repositories
-            // =======================
-            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            builder.Services.AddScoped<IStoreRepository, StoreRepository>();  // << ���
-            builder.Services.AddScoped<IUserRepository, UserRepository>();
-            builder.Services.AddScoped<IOrderRepo, OrderRepo>();
-            builder.Services.AddScoped<IOrderItemRepo, OrderItemRepo>();
-            builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
-            builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
-            builder.Services.AddScoped<ICartRepository, CartRepository>();
-            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-
-            builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
-
-// =======================
-// Controllers
-// =======================
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(
             new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
-            // =======================
-            // MediatR
-            // =======================
-            builder.Services.AddMediatR(cfg =>
-                cfg.RegisterServicesFromAssembly(typeof(HomeFinish.Application.User.Commands.CreateUserCommand).Assembly));
 
-            // =======================
-            // Controllers & JSON options
-            // =======================
-            builder.Services.AddControllers()
+
+builder.Services.AddControllers()
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
@@ -122,10 +96,7 @@ builder.Services.AddSwaggerGen();
 // Build App
 // =======================
 var app = builder.Build();
-            // =======================
-            // Build the App -             !
-            // =======================
-            var app = builder.Build();
+
 
 // =======================
 // Middleware
@@ -165,20 +136,16 @@ if (app.Environment.IsDevelopment())
                 app.UseSwaggerUI();
             }
 
-app.UseHttpsRedirection();
+
 app.UseStaticFiles();
+app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseStaticFiles();
 app.MapControllers();
 app.Run();
-            app.UseHttpsRedirection();
-            app.UseAuthentication();
-            app.UseAuthorization();
-            //for image serving
-            app.UseStaticFiles();
-            app.MapControllers();
 
-            app.Run();
+
         }
     }
 }
