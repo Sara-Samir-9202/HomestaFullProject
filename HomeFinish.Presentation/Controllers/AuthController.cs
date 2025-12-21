@@ -1,11 +1,20 @@
 ﻿using HomeFinish.Application.Auth.DTOs;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
+using HomeFinish.Domain.Shared.Services;
+using HomeFinish.Presentation.ActionResponseHandler;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Threading.Tasks;
 
 namespace HomeFinish.Presentation.Controllers
 {
@@ -16,6 +25,10 @@ namespace HomeFinish.Presentation.Controllers
         private readonly IAuthRepository _authRepository;
         private readonly ICartRepository _cartRepository;
         private readonly IConfiguration _configuration;
+        private readonly UserManager<User> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IAuthService _authService;
+        private readonly IEmailSender _emailSender;
 
         public AuthController(
             IAuthRepository authRepository,
@@ -78,5 +91,111 @@ namespace HomeFinish.Presentation.Controllers
                 userId = user.Id
             });
         }
+        [HttpGet("register")]
+        public async Task<IActionResult> Register()
+        {
+            var Roles = await _roleManager.Roles.Select(r => new RolesOfUserDto
+            {
+                id = r.Id,
+                roleName = r.Name!,
+                isSelected = false
+            }).ToListAsync();
+            var response = new RegisterDto
+            {
+                Roles = Roles
+            };
+            return Ok(response);
+        }
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] RegisterDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+            var existingUser = await _authRepository.GetByEmailAsync(dto.Email);
+            if (existingUser != null)
+            {
+                return BadRequest(new { message = "Email is already in use" });
+            }
+            if (!dto.Roles.Any(r => r.isSelected))
+            {
+                ModelState.AddModelError("Roles", "you must select at least one role for the user you add");
+                return BadRequest(ModelState);
+            }
+            if(dto.AgreeTerms==false)
+            {
+                ModelState.AddModelError("AgreeTerms", "you must agree to the terms and conditions");
+                return BadRequest(ModelState);
+            }
+
+            var newUser = new User
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                Email = dto.Email,
+                UserName = dto.Email,
+                PasswordHash = dto.Password
+            };
+            var result = await _userManager.CreateAsync(newUser, dto.Password);
+            if (!result.Succeeded)
+                foreach (var item in result.Errors)
+                {
+                    ModelState.AddModelError("Roles", item.Description);
+                }
+            await _userManager.AddToRolesAsync(newUser, dto.Roles.Where(r => r.isSelected).Select(r => r.roleName));
+            return Ok("Created");
+        }
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync();
+            return Ok(new { message = "Logged out successfully" });
+        }
+        [HttpPost("ResendEmailConfirmation")]
+        public async Task<IActionResult> ResendEmailConfirmation([EmailAddress, Required] string email)
+        {
+            var callBackUrl = await _authService.GenerateConfirmEmailUrl(email);
+            var encodedUrl = HtmlEncoder.Default.Encode(callBackUrl);
+
+            await _emailSender.SendEmailAsync(email, "Confirm Your Email",
+                $"Please confirm your account by <a href='{encodedUrl}'>clicking here</a>.");
+
+            return Ok(new ApiResponse<object>
+            {
+                Success = true,
+                Message = "Confirmation email sent."
+            });
+        }
+
+        [HttpGet("ConfirmEmail")]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new ApiResponse<object>
+                {
+                    Success = false,
+                    Message = "Invalid input."
+                });
+            }
+
+            var result = await _authService.EmailConfirmationAsync(dto.userId, dto.code);
+
+            if (!result.IsSucceeded)
+            {
+                return BadRequest(new ApiResponse<object>
+                {
+                    Success = false,
+                    Message = result.Message
+                });
+            }
+
+            return Ok(new ApiResponse<object>
+            {
+                Success = true,
+                Message = result.Message,
+                Data = result
+            });
+        }
+
     }
 }
