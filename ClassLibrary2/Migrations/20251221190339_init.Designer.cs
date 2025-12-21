@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HomeFinish.DataAccess.Migrations
 {
     [DbContext(typeof(HomeFinishDbContext))]
-    [Migration("20251221181227_init")]
+    [Migration("20251221190339_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -426,7 +426,6 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("SubCategoryId");
