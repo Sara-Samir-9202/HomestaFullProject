@@ -1,9 +1,21 @@
+using HomeFinish.Application.Mapper;
+using HomeFinish.Application.Review;
 ﻿using HomeFinish.Application.Cart.Handlers;
 using HomeFinish.Application.Common.Services;
 using HomeFinish.Application.ProductImage.Commands.Handlers;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+//using HomeFinish.Core.Autompper;
+using System;
+
+
+
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -85,6 +97,39 @@ builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
             builder.Services.AddScoped<IStoreLocationRepo, StoreLocationRepo>();
             builder.Services.AddScoped<ICartRepository, CartRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IPackageRepository,PackageRepository>();
+            builder.Services.AddScoped<IPackageItemRepository,PackageItemRepository>();
+            //========================
+            //JWT Authentication
+            //========================
+            builder.Services.AddAuthentication(
+                options=>
+                {
+                    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+
+
+                }
+                ).AddJwtBearer(
+                options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer=true,
+                        ValidateAudience=true,
+                        ValidateLifetime=true,
+                        ValidateIssuerSigningKey=true,
+
+                        ValidIssuer = builder.Configuration["JWT:Issuer"],
+                        ValidAudience = builder.Configuration["JWT:Audience"],
+                        IssuerSigningKey= new SymmetricSecurityKey(
+                            System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"])
+                            )
+                    };
+
+                });
 
             builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
 
@@ -112,6 +157,11 @@ builder.Services.AddControllers()
                     options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
                 });
 
+            // =======================
+            // Swagger
+            // =======================
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 // =======================
 // Swagger
 // =======================
@@ -122,10 +172,7 @@ builder.Services.AddSwaggerGen();
 // Build App
 // =======================
 var app = builder.Build();
-            // =======================
-            // Build the App -             !
-            // =======================
-            var app = builder.Build();
+
 
 // =======================
 // Middleware
@@ -159,11 +206,16 @@ if (app.Environment.IsDevelopment())
             // =======================
             // HTTP Request Pipeline
             // =======================
-            if (app.Environment.IsDevelopment())
-            {
+           
+            
                 app.UseSwagger();
-                app.UseSwaggerUI();
-            }
+            app.UseSwaggerUI(
+                c => {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "HomeFinish API V1");
+                    c.RoutePrefix=string.Empty;
+
+                });
+            
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
