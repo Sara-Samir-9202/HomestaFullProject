@@ -2,6 +2,7 @@
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Domain.Shared.Services;
+using HomeFinish.Infrastructure.Repositories;
 using HomeFinish.Presentation.ActionResponseHandler;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -29,15 +30,32 @@ namespace HomeFinish.Presentation.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IAuthService _authService;
         private readonly IEmailSender _emailSender;
+        private readonly IGenerateCode _GenerateCode;
+        private readonly IResetPasswordCodeRepository _resetPasswordCode;
 
         public AuthController(
             IAuthRepository authRepository,
             ICartRepository cartRepository,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IAuthService authService,
+            IEmailSender emailSender,
+            IGenerateCode generateCode,
+            UserManager<User> userManager,
+            RoleManager<IdentityRole> roleManager,
+            IResetPasswordCodeRepository resetPasswordCode
+
+
+            )
         {
             _authRepository = authRepository;
             _cartRepository = cartRepository;
             _configuration = configuration;
+            _authService = authService;
+            _emailSender = emailSender;
+            _GenerateCode = generateCode;
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _resetPasswordCode = resetPasswordCode;
         }
 
         [HttpPost("login")]
@@ -195,6 +213,71 @@ namespace HomeFinish.Presentation.Controllers
                 Message = result.Message,
                 Data = result
             });
+        }
+        [HttpPost("ForgetPassword")]
+        public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordDto dto)
+        {
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
+            {
+                return BadRequest(new ApiResponse<object>
+                {
+                    Success = false,
+                    Message = "User not found or email not confirmed."
+                });
+            }
+                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                var code = _GenerateCode.GenerateRandomCode();
+
+            var reset = new ResetPasswordCode
+            {
+                Email = dto.Email,
+                Code = code,
+                Token = token,
+                ExpiryDate = DateTime.UtcNow.AddMinutes(10),
+                IsUsed = false
+            };
+           await _resetPasswordCode.AddAsync(reset);
+            await _emailSender.SendEmailAsync(
+       dto.Email,
+       "Reset Password",
+       $"كود إعادة تعيين كلمة المرور: {code}"
+   );
+            return Ok(new ApiResponse<object>
+            {
+                Success = true,
+                Message = "Password reset code sent to your email."
+            });
+
+
+
+
+        }
+        [HttpPost("ResetPassword")]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+        {
+            var record = await _resetPasswordCode
+        .GetValidCodeAsync(dto.Email, dto.Code);
+
+            if (record == null)
+                return BadRequest("the code is wrong or not valid");
+
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+                return BadRequest("The Email Address is wrong");
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                record.Token,
+                dto.NewPassword
+            );
+
+            if (!result.Succeeded)
+                return BadRequest(result.Errors);
+
+            await _resetPasswordCode.MarkAsUsedAsync(record);
+
+            return Ok("The Password has been changed");
         }
 
     }

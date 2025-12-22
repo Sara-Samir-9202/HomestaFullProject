@@ -1,11 +1,16 @@
-﻿using HomeFinish.DataAccess;
+﻿using HomeFinish.Application.Common.Services;
+using HomeFinish.DataAccess;
+using HomeFinish.Domain.Shared.Repositories;
+using HomeFinish.Domain.Shared.Services;
 using HomeFinish.Infrastructure.Repositories;
+using HomeFinish.Infrastructure.Services;
+using HomeFinish.Infrastructure.Services.User;
+using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using MediatR;
 using System.Text;
-using HomeFinish.Application.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,6 +60,13 @@ builder.Services.AddScoped<IPackageItemRepository, PackageItemRepository>();
 builder.Services.AddScoped<ISubCategoryRepository, SubCategoryRepository>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IStoreProductRepository, StoreProductRepository>();
+builder.Services.AddScoped<IGenerateCode, NumericCodeGenerator>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+
+
 
 
 
