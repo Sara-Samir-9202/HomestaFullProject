@@ -25,6 +25,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<IEnumerable<SubCategory>> GetSubCategoryByProductIdAsync(int ProductId)
         {
             return await _context.SubCategories
+               .Include(sc => sc.Products)
                .Where(sc => sc.Products.Any(p => p.ProductId == ProductId))
                .ToListAsync();
         }
