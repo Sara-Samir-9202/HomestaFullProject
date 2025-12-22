@@ -45,7 +45,7 @@ namespace Project.Api.Controllers.SubCategory
         public async Task<IActionResult> GetSubCategoryByProductIdAsync(int ProductId)
         {
 
-            var result = await _mediator.Send(new GetSubCategorybyCategoryIdQuery(ProductId));
+            var result = await _mediator.Send(new GetSubCategoryByProductIdQuery(ProductId));
             return Ok(result);
 
         }
