@@ -36,12 +36,12 @@ namespace Project.Api.Controllers.SubCategory
         public async Task<IActionResult> GetSubCategoryByCategoryIdAsync(int categoryId)    
         {
 
-            var result = await _mediator.Send(new GetSubCategorybyCategoryIdQuery(categoryId));
+            var result = await _mediator.Send(new GetSubCategoryByCategoryIdQuery(categoryId));
             return Ok(result);
 
         }
         // GET api/subcategory/by-Product/{productId}
-        [HttpGet("by-product/{productId}")]
+        [HttpGet("by-product/{ProductId}")]
         public async Task<IActionResult> GetSubCategoryByProductIdAsync(int ProductId)
         {
 
