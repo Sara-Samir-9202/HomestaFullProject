@@ -27,7 +27,7 @@ namespace HomeFinish.Application.SubCategory.Queries.Handler
             CancellationToken cancellationToken)
         {
             var subCategories =
-                await _subCategoryRepository.GetByIdAsync(request.ProductId);
+                await _subCategoryRepository.GetSubCategoryByProductIdAsync(request.ProductId);
             return _mapper.Map<List<SubCategoryResponseDto>>(subCategories);
         }
 

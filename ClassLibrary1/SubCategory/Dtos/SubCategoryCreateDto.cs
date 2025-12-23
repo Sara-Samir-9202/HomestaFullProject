@@ -12,7 +12,7 @@ namespace HomeFinish.Application.SubCategory.Dtos
         public decimal Price { get; set; }
         public string Image { get; set; }
         public int CategoryId { get; set; }
-        public int ProductId { get; set; }
+        
 
     }
 }
