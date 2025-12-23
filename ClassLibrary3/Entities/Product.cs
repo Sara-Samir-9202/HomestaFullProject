@@ -20,6 +20,9 @@ namespace HomeFinish.Domain.Entities
         public ICollection<PackageItem> PackageItems { get; set; }
         public ICollection<Review> Reviews { get; set; }
 
+        public ICollection<CartItem>? CartItems { get; set; }
+        public ICollection<OrderItem>? OrderItems { get; set; }
+
 
 
 

@@ -19,7 +19,12 @@ namespace HomeFinish.Application.Mapper
             // OrderItems mapping
             CreateMap<OrderItem, OrderItemDetailResponse>()
              .ForMember(d => d.SubTotal, opt => opt.MapFrom(s => s.Quantity * s.UnitPrice))
-             .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Product.Name));
+             .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
+             .ForMember(d => d.ProductColor, opt => opt.MapFrom(s => s.Product.Color))
+              .ForMember(d => d.ProductImage, opt => opt.MapFrom(s =>
+              s.Product.ProductImage != null && s.Product.ProductImage.Any()
+              ? s.Product.ProductImage.FirstOrDefault().ImageUrl
+              : string.Empty));
 
             //Product mapping
             CreateMap<Domain.Entities.Product, ProductDTO>().ReverseMap();

@@ -13,29 +13,24 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<CartItem?> GetCartItemByIdAsync(int cartItemId)
         {
             return await _context.CartItem
-                .Include(ci => ci.StoreProduct!)
-                    .ThenInclude(sp => sp.Product!)
+                .Include(ci => ci.Product!)
                         .ThenInclude(p => p.ProductImage!)
-                .Include(ci => ci.StoreProduct!)
-                    .ThenInclude(sp => sp.Store!)
                 .FirstOrDefaultAsync(ci => ci.CartItemId == cartItemId);
         }
 
         // جلب عنصر العربة بواسطة المنتج
-        public async Task<CartItem?> GetCartItemByProductAsync(int cartId, int storeProductId)
+        public async Task<CartItem?> GetCartItemByProductAsync(int cartId, int productId)
         {
             return await _context.CartItem
-                .FirstOrDefaultAsync(ci => ci.CartId == cartId && ci.StoreProductId == storeProductId);
+                .FirstOrDefaultAsync(ci => ci.CartId == cartId && ci.ProductId == productId);
         }
 
         // جلب كل العناصر لعربة معينة
         public async Task<List<CartItem>> GetCartItemsByCartIdAsync(int cartId)
         {
             return await _context.CartItem
-                .Include(ci => ci.StoreProduct!)
-                    .ThenInclude(sp => sp.Product!)
-                .Include(ci => ci.StoreProduct!)
-                    .ThenInclude(sp => sp.Store!)
+                .Include(ci => ci.Product!)
+                .ThenInclude(ci => ci.ProductImage!)
                 .Where(ci => ci.CartId == cartId)
                 .ToListAsync();
         }

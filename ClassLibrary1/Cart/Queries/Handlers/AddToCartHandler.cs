@@ -31,7 +31,7 @@ namespace HomeFinish.Application.Cart.Handlers
                 throw new Exception("Cart not found for user. It should be created at login.");
 
             // التحقق إذا المنتج موجود بالفعل في العربة
-            var existingItem = await _cartItemRepository.GetCartItemByProductAsync(cart.CartId, request.StoreProductId);
+            var existingItem = await _cartItemRepository.GetCartItemByProductAsync(cart.CartId, request.ProductId);
             if (existingItem != null)
             {
                 // تحديث الكمية لو العنصر موجود
@@ -44,7 +44,7 @@ namespace HomeFinish.Application.Cart.Handlers
                 var newItem = new CartItem
                 {
                     CartId = cart.CartId,
-                    StoreProductId = request.StoreProductId,
+                    ProductId = request.ProductId,
                     Quantity = request.Quantity
                 };
                 await _cartItemRepository.AddAsync(newItem);

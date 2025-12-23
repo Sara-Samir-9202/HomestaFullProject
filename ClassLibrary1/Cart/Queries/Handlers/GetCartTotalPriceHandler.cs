@@ -23,7 +23,7 @@ namespace HomeFinish.Application.Cart.Handlers
             var cart = await _cartRepository.GetCartByUserIdAsync(userId);
             if (cart == null) return 0m;
 
-            return cart.CartItems?.Sum(CartItem => CartItem.Quantity * CartItem.StoreProduct.Price) ?? 0m;
+            return cart.CartItems?.Sum(CartItem => CartItem.Quantity * CartItem.Product.Price) ?? 0m;
         }
     }
 }
