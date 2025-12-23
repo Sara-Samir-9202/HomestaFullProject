@@ -26,7 +26,7 @@ namespace HomeFinish.Application.SubCategory.Commands.Handler
             CancellationToken cancellationToken)
         {
             var subCategoryEntity =
-                await _subCategoryRepository.GetByIdAsync(request.Dto.SubCategoryId);
+                await _subCategoryRepository.GetByIdAsync(request.Id);
 
             if (subCategoryEntity == null)
             {
