@@ -1,4 +1,5 @@
 ﻿using HomeFinish.Application.SubCategory.Commands;
+using HomeFinish.Application.SubCategory.Dtos;
 using HomeFinish.Application.SubCategory.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -60,12 +61,25 @@ namespace Project.Api.Controllers.SubCategory
 
         // PUT api/subcategory/{id}
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromForm] UpdateSubCategoryCommand command)
+        
+        public async Task<IActionResult> Update(
+    int id,
+    [FromForm] SubCategoryUpdateDto dto)
         {
-            command.Dto.SubCategoryId = id; // نفترض إن الـ DTO فيه SubCategoryId
+            var command = new UpdateSubCategoryCommand
+            {
+                Id = id,
+                Dto = dto
+            };
+
             var result = await _mediator.Send(command);
+
+            if (result == null)
+                return NotFound();
+
             return Ok(result);
         }
+
 
         // DELETE api/subcategory/{id}
         [HttpDelete("{id}")]

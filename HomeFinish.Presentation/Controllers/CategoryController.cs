@@ -1,5 +1,8 @@
 ﻿using HomeFinish.Application.Category.Commands;
+using HomeFinish.Application.Category.Dtos;
 using HomeFinish.Application.Category.Queries;
+using HomeFinish.Application.SubCategory.Commands;
+using HomeFinish.Application.SubCategory.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -43,13 +46,25 @@ namespace Project.Api.Controllers.Category
             var result = await _mediator.Send(command);
             return Ok(result);
         }
+       
         [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromForm] UpdateCategoryCommand command)
+
+        public async Task<IActionResult> Update( int id,[FromForm] CategoryUpdateDto dto)
         {
-            command.Dto.CategoryId = id;
+            var command = new UpdateCategoryCommand
+            {
+                Id = id,
+                Dto = dto
+            };
+
             var result = await _mediator.Send(command);
+
+            if (result == null)
+                return NotFound();
+
             return Ok(result);
         }
+
         [HttpDelete]
         public async Task<IActionResult> Delete(int id)
         {

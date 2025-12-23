@@ -10,6 +10,7 @@ namespace HomeFinish.Application.SubCategory.Commands
 {
     public class UpdateSubCategoryCommand: IRequest<SubCategoryResponseDto>
     {
+        public int Id { get; set; } 
         public SubCategoryUpdateDto Dto { get; set; }
 
     }

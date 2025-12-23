@@ -22,7 +22,8 @@ namespace HomeFinish.Application.Category.Commands.Handler
         public async Task<CategoryDto> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
         {
 
-            var categoryEntity = await _categoryRepository.GetByIdAsync(request.Dto.CategoryId);
+            var categoryEntity = await _categoryRepository.GetByIdAsync(request.Id);
+
 
             if (categoryEntity == null)
             {

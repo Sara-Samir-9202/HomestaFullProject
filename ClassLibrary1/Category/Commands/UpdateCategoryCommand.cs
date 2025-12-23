@@ -10,11 +10,10 @@ namespace HomeFinish.Application.Category.Commands
 {
     public class UpdateCategoryCommand : IRequest<CategoryDto>
     {
+        public int Id { get; set; }
         public CategoryUpdateDto Dto { get; set; }
 
-        public UpdateCategoryCommand()
-        {
-        }
+       
     }
 
 }
