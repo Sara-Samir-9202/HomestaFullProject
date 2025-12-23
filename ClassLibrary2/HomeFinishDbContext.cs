@@ -26,6 +26,7 @@ namespace HomeFinish.DataAccess
         public DbSet<PackageItem> PackageItems => Set<PackageItem>();
         public DbSet<Review> Reviews => Set<Review>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<ResetPasswordCode> ResetPasswordCodes => Set<ResetPasswordCode>();
 
 
         protected override void OnModelCreating(ModelBuilder builder)

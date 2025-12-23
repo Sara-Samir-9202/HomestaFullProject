@@ -44,7 +44,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Carts");
+                    b.ToTable("Carts", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.CartItem", b =>
@@ -70,7 +70,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("StoreProductId");
 
-                    b.ToTable("CartItem");
+                    b.ToTable("CartItem", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Category", b =>
@@ -91,7 +91,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasKey("CategoryId");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Order", b =>
@@ -121,7 +121,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Orders", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.OrderItem", b =>
@@ -150,7 +150,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("StoreProductId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItems", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Package", b =>
@@ -170,7 +170,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasKey("PackageId");
 
-                    b.ToTable("Packages");
+                    b.ToTable("Packages", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.PackageItem", b =>
@@ -200,7 +200,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("PackageItems");
+                    b.ToTable("PackageItems", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Product", b =>
@@ -236,7 +236,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("SubCategoryId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.ProductImage", b =>
@@ -262,7 +262,38 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("ProductImages");
+                    b.ToTable("ProductImages", (string)null);
+                });
+
+            modelBuilder.Entity("HomeFinish.Domain.Entities.ResetPasswordCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ResetPasswordCodes", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Review", b =>
@@ -335,7 +366,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasKey("StoreId");
 
-                    b.ToTable("Stores");
+                    b.ToTable("Stores", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.StoreLocation", b =>
@@ -368,7 +399,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("StoreLocations");
+                    b.ToTable("StoreLocations", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProduct", b =>
@@ -400,7 +431,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("StoreId");
 
-                    b.ToTable("StoreProducts");
+                    b.ToTable("StoreProducts", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.SubCategory", b =>
@@ -429,7 +460,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("SubCategories");
+                    b.ToTable("SubCategories", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.User", b =>
