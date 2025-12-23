@@ -24,7 +24,7 @@ namespace HomeFinish.Application.Cart.Handlers
                 throw new Exception("Cart not found. It should be created at login.");
 
             // استخدمي cart.CartId لأنه int
-            await _cartRepository.ClearCartAsync(cart.CartId);
+            await _cartRepository.ClearCartAsync(userId);
             await _cartRepository.SaveAsync();
 
 

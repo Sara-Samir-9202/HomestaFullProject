@@ -58,17 +58,20 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("CartId")
                         .HasColumnType("int");
 
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<int>("StoreProductId")
-                        .HasColumnType("int");
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("CartItemId");
 
                     b.HasIndex("CartId");
 
-                    b.HasIndex("StoreProductId");
+                    b.HasIndex("ProductId");
 
                     b.ToTable("CartItem");
                 });
@@ -135,10 +138,10 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int>("ProductId")
                         .HasColumnType("int");
 
-                    b.Property<int>("StoreProductId")
+                    b.Property<int>("Quantity")
                         .HasColumnType("int");
 
                     b.Property<decimal>("UnitPrice")
@@ -148,7 +151,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.HasIndex("StoreProductId");
+                    b.HasIndex("ProductId");
 
                     b.ToTable("OrderItems");
                 });
@@ -678,15 +681,15 @@ namespace HomeFinish.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "StoreProduct")
+                    b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
                         .WithMany("CartItems")
-                        .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Cart");
 
-                    b.Navigation("StoreProduct");
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Order", b =>
@@ -706,10 +709,10 @@ namespace HomeFinish.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "Product")
-                        .WithMany()
-                        .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Order");
@@ -907,6 +910,10 @@ namespace HomeFinish.DataAccess.Migrations
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Product", b =>
                 {
+                    b.Navigation("CartItems");
+
+                    b.Navigation("OrderItems");
+
                     b.Navigation("PackageItems");
 
                     b.Navigation("ProductImage");
@@ -921,11 +928,6 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Navigation("StoreLocations");
 
                     b.Navigation("StoreProducts");
-                });
-
-            modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProduct", b =>
-                {
-                    b.Navigation("CartItems");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.SubCategory", b =>

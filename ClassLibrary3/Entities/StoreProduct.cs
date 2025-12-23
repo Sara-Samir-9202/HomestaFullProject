@@ -24,6 +24,5 @@ namespace HomeFinish.Domain.Entities
         // Relationships
         public Store Store { get; set; }
         public Product Product { get; set; }
-        public ICollection<CartItem> CartItems { get; set; }
     }
 }

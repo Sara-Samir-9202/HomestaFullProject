@@ -5,7 +5,7 @@ namespace HomeFinish.Domain.Shared.Repositories
     public interface ICartItemRepository
     {
         Task<CartItem?> GetCartItemByIdAsync(int cartItemId);
-        Task<CartItem?> GetCartItemByProductAsync(int cartId, int storeProductId);
+        Task<CartItem?> GetCartItemByProductAsync(int cartId, int productId);
         Task<List<CartItem>> GetCartItemsByCartIdAsync(int cartId);
 
         Task AddAsync(CartItem item);

@@ -9,7 +9,7 @@ namespace HomeFinish.Domain.Shared.Repositories
 
         Task<bool> CartExistsAsync(string userId);
 
-        Task ClearCartAsync(int cartId);
+        Task ClearCartAsync(string userId);
         Task CreateCartAsync(string userId);
 
         Task<int> GetCartItemsCountAsync(int cartId);

@@ -30,6 +30,25 @@ namespace HomeFinish.DataAccess
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            // CartItem → Product
+            builder.Entity<CartItem>()
+                .HasOne(ci => ci.Product)
+                .WithMany(p => p.CartItems)
+                .HasForeignKey(ci => ci.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // OrderItem → Product
+            builder.Entity<OrderItem>()
+                .HasOne(oi => oi.Product)
+                .WithMany(p => p.OrderItems)
+                .HasForeignKey(oi => oi.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Order → OrderItems
+            builder.Entity<Order>()
+                .HasMany(o => o.OrderItems)
+                .WithOne(oi => oi.Order)
+                .HasForeignKey(oi => oi.OrderId);
             base.OnModelCreating(builder);
 
             builder.ApplyConfigurationsFromAssembly(this.GetType().Assembly);

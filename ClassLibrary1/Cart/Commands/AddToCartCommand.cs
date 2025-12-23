@@ -3,12 +3,12 @@ namespace HomeFinish.Application.Cart.Commands
 {
     public class AddToCartCommand : IRequest<bool>
     {
-        public int StoreProductId { get; }
+        public int ProductId { get; }
         public int Quantity { get; }
 
-        public AddToCartCommand(int storeProductId, int quantity)
+        public AddToCartCommand(int productId, int quantity)
         {
-            StoreProductId = storeProductId;
+            ProductId = productId;
             Quantity = quantity;
         }
     }

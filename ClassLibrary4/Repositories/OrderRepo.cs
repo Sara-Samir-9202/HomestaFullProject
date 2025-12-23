@@ -14,8 +14,11 @@ namespace HomeFinish.Infrastructure.Repositories
         }
         public async Task<List<Order>> GetAllByUserIdAsync(string userId)
         {
-            return await _context.Orders.Where(o => o.UserId == userId)
+            return await _context.Orders
                          .Include(o => o.OrderItems)
+                         .ThenInclude(oi => oi.Product)
+                         .ThenInclude(p => p.ProductImage)
+                         .Where(o => o.UserId == userId)
                          .ToListAsync();
         }
         public async Task<Order?> GetOrderDetailsAsync(int orderId, string userId)
@@ -24,15 +27,14 @@ namespace HomeFinish.Infrastructure.Repositories
                             .Where(o => o.OrderId == orderId && o.UserId == userId)
                              .Include(o => o.OrderItems)
                             .ThenInclude(oi => oi.Product)
-                             .ThenInclude(sp => sp.Product)
+                             .ThenInclude(p => p.ProductImage)
                             .FirstOrDefaultAsync();
         }
         public async Task<Order?> GetOrderByIdAsync(int id)
         {
             return await _context.Orders
                 .Include(o => o.OrderItems)
-                    .ThenInclude(i => i.Product)
-                        .ThenInclude(sp => sp.Product)
+                    .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(o => o.OrderId == id);
         }
         

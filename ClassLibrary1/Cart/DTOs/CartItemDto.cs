@@ -3,7 +3,7 @@
     public class CartItemDto
     {
         public int CartItemId { get; set; }
-        public int StoreProductId { get; set; }
+        public int ProductId { get; set; }
 
         public string? ProductName { get; set; }
      
@@ -25,9 +25,9 @@
             public CartItemDto(Domain.Entities.CartItem cartItem)
             {
                 CartItemId = cartItem.CartItemId;
-                StoreProductId = cartItem.StoreProductId;
-                ProductName = cartItem.StoreProduct?.Product?.Name ?? string.Empty;
-                Price = cartItem.StoreProduct?.Price ?? 0m;
+                ProductId = cartItem.ProductId;
+                ProductName = cartItem.Product?.Name ?? string.Empty;
+                Price = cartItem.Product?.Price ?? 0m;
                 Quantity = cartItem.Quantity;
             }
         }
