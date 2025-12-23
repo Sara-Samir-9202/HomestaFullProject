@@ -1,4 +1,5 @@
-﻿using HomeFinish.Domain.Entities;
+﻿using AutoMapper;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.AuthModels;
 using HomeFinish.Domain.Shared.Services;
 using Microsoft.AspNetCore.DataProtection;
@@ -16,23 +17,46 @@ using System.Threading.Tasks;
 namespace HomeFinish.Infrastructure.Services.User
 {
     public class AuthService : IAuthService
-
     {
         private readonly UserManager<Domain.Entities.User> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IConfiguration _configuration;
-        
+        private readonly IMapper _mapper;
         private readonly IEmailSender emailSender;
         private readonly IDataProtector _protector;
         private readonly IHttpContextAccessor _httpContext;
         private readonly IUrlHelper _urlHelper;
+        //public AuthService(
+        //     UserManager<Domain.Entities.User> userManager,
+        //RoleManager<IdentityRole> roleManager,
+        //IConfiguration configuration,
+        //IMapper mapper,
+        //IEmailSender emailSender,
+        //IDataProtector protector,
+        //IHttpContextAccessor httpContext,
+        //IUrlHelper urlHelper
+
+
+        //    )
+        //{
+        //   // _userManager = userManager;
+        //   // _roleManager = roleManager;
+        //    //_configuration = configuration;
+        //   // _mapper = mapper;
+        //    //this.emailSender = emailSender;
+        //   // _protector = protector;
+        //  //  _httpContext = httpContext;
+        //  //  _urlHelper = urlHelper;
+
+        //}
+
         public async Task<string> GenerateConfirmEmailUrl(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = _protector.Protect(code);
 
-            var request = _httpContext.HttpContext.Request;
+            var request = _httpContext.HttpContext!.Request;
 
             var callbackUrl = request.Scheme + "://" + request.Host +
                   _urlHelper.Action("ConfirmEmail", "Auth",
@@ -65,6 +89,5 @@ namespace HomeFinish.Infrastructure.Services.User
             return processResult;
         }
 
-       
     }
 }

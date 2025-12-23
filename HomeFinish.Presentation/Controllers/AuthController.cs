@@ -1,13 +1,16 @@
 ﻿using HomeFinish.Application.Auth.DTOs;
 using HomeFinish.Domain.Entities;
+using HomeFinish.Domain.Shared.AuthModels;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Domain.Shared.Services;
 using HomeFinish.Infrastructure.Repositories;
 using HomeFinish.Presentation.ActionResponseHandler;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.ComponentModel.DataAnnotations;
@@ -15,6 +18,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace HomeFinish.Presentation.Controllers
@@ -32,6 +36,9 @@ namespace HomeFinish.Presentation.Controllers
         private readonly IEmailSender _emailSender;
         private readonly IGenerateCode _GenerateCode;
         private readonly IResetPasswordCodeRepository _resetPasswordCode;
+        private readonly SignInManager<User> _signInManager;
+
+
 
         public AuthController(
             IAuthRepository authRepository,
@@ -42,7 +49,10 @@ namespace HomeFinish.Presentation.Controllers
             IGenerateCode generateCode,
             UserManager<User> userManager,
             RoleManager<IdentityRole> roleManager,
-            IResetPasswordCodeRepository resetPasswordCode
+            IResetPasswordCodeRepository resetPasswordCode,
+            SignInManager<User> signInManager
+
+
 
 
             )
@@ -56,6 +66,7 @@ namespace HomeFinish.Presentation.Controllers
             _userManager = userManager;
             _roleManager = roleManager;
             _resetPasswordCode = resetPasswordCode;
+            _signInManager= signInManager;
         }
 
         [HttpPost("login")]
@@ -63,31 +74,41 @@ namespace HomeFinish.Presentation.Controllers
         {
             var user = await _authRepository.GetByEmailAsync(dto.Email);
 
-            if (user == null || user.PasswordHash != dto.Password)
+            if (user == null)
                 return Unauthorized(new { message = "Invalid email or password" });
 
-            // ✅ Create Cart Automatically if not exists
-            var cart = await _cartRepository.GetActiveCartByUserIdAsync(user.Id);
+            if (!await _userManager.CheckPasswordAsync(user, dto.Password))
+                return Unauthorized(new { message = "Invalid email or password" });
 
-            if (cart == null)
-            {
-                var newCart = new Cart
-                {
-                    UserId = user.Id,
-                    CreatedAt = DateTime.UtcNow,
-                    IsCheckedOut = false
-                };
+            if (!user.EmailConfirmed)
+                return Unauthorized(new { message = "Please confirm your email first" });
 
-                await _cartRepository.AddAsync(newCart);
-                await _cartRepository.SaveAsync();
-            }
+            // ✅ Sign in
+            await _signInManager.SignInAsync(user, false);
 
+            //// ✅ Create Cart Automatically if not exists
+            //var cart = await _cartRepository.GetActiveCartByUserIdAsync(user.Id);
+
+            //if (cart == null)
+            //{
+            //    await _cartRepository.AddAsync(new Cart
+            //    {
+            //        UserId = user.Id,
+            //        CreatedAt = DateTime.UtcNow,
+            //        IsCheckedOut = false
+            //    });
+
+            //    await _cartRepository.SaveAsync();
+            //}
+
+            // ✅ Claims
             var claims = new[]
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Email, user.Email!)
-            };
+    new Claim(ClaimTypes.NameIdentifier, user.Id),
+    new Claim(ClaimTypes.Email, user.Email!)
+};
 
+            // ✅ JWT
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!)
             );
@@ -108,6 +129,7 @@ namespace HomeFinish.Presentation.Controllers
                 token = new JwtSecurityTokenHandler().WriteToken(token),
                 userId = user.Id
             });
+
         }
         [HttpGet("register")]
         public async Task<IActionResult> Register()
@@ -129,39 +151,81 @@ namespace HomeFinish.Presentation.Controllers
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-            var existingUser = await _authRepository.GetByEmailAsync(dto.Email);
+
+            // تحقق من الإيميل
+            var existingUser = await _userManager.FindByEmailAsync(dto.Email);
             if (existingUser != null)
-            {
                 return BadRequest(new { message = "Email is already in use" });
-            }
+
+            // تحقق من الرولز
             if (!dto.Roles.Any(r => r.isSelected))
             {
-                ModelState.AddModelError("Roles", "you must select at least one role for the user you add");
-                return BadRequest(ModelState);
-            }
-            if(dto.AgreeTerms==false)
-            {
-                ModelState.AddModelError("AgreeTerms", "you must agree to the terms and conditions");
+                ModelState.AddModelError("Roles", "You must select at least one role");
                 return BadRequest(ModelState);
             }
 
-            var newUser = new User
+            // تحقق من الشروط
+            if (!dto.AgreeTerms)
             {
+                ModelState.AddModelError("AgreeTerms", "You must agree to the terms and conditions");
+                return BadRequest(ModelState);
+            }
+
+
+            var newUser = new User()
+            {
+
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 Email = dto.Email,
-                UserName = dto.Email,
-                PasswordHash = dto.Password
+                UserName = dto.Email.Split('@')[0],
+                EmailConfirmed = false
             };
+            
+
+            
             var result = await _userManager.CreateAsync(newUser, dto.Password);
+
             if (!result.Succeeded)
-                foreach (var item in result.Errors)
-                {
-                    ModelState.AddModelError("Roles", item.Description);
-                }
-            await _userManager.AddToRolesAsync(newUser, dto.Roles.Where(r => r.isSelected).Select(r => r.roleName));
-            return Ok("Created");
+            {
+                foreach (var error in result.Errors)
+                    ModelState.AddModelError(error.Code, error.Description);
+
+                return BadRequest(ModelState);
+            }
+
+            // إضافة الرولز
+            await _userManager.AddToRolesAsync(
+                newUser,
+
+           dto.Roles.Where(r => r.isSelected).Select(r => r.roleName)
+            );
+            // الحصول على المستخدم
+            var user = await _userManager.FindByEmailAsync(newUser.Email);
+
+            // توليد كود تأكيد البريد
+            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+            // بناء رابط التأكيد مباشرة باستخدام Url.Action
+            var callbackUrl = Url.Action(
+                "ConfirmEmail",        // Action
+                "Auth",                // Controller
+                new { userId = user.Id, code = code }, // Params
+                Request.Scheme);       // http/https
+
+            // ترميز الرابط للأمان
+            var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
+
+            // إرسال الإيميل
+            await _emailSender.SendEmailAsync(
+                newUser.Email!,
+                "Confirm Your Email",
+                $"Please confirm your account by <a href='{encodedUrl}'>clicking here</a>."
+            );
+
+            return Ok(new { message = "User created successfully" });
         }
+
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
@@ -185,7 +249,7 @@ namespace HomeFinish.Presentation.Controllers
         }
 
         [HttpGet("ConfirmEmail")]
-        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmDto dto)
+        public async Task<IActionResult> ConfirmEmail(string userId, string code)
         {
             if (!ModelState.IsValid)
             {
@@ -196,21 +260,30 @@ namespace HomeFinish.Presentation.Controllers
                 });
             }
 
-            var result = await _authService.EmailConfirmationAsync(dto.userId, dto.code);
-
-            if (!result.IsSucceeded)
+            if (userId == null || code == null)
             {
-                return BadRequest(new ApiResponse<object>
-                {
-                    Success = false,
-                    Message = result.Message
-                });
+                return BadRequest( "Invalid Email" );
             }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return BadRequest( "No user With this ID" );
+            }
+
+            code =Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+                    
+            var result = await _userManager.ConfirmEmailAsync(user, code);
+
+            var processResult = new ProcessResult();
+            processResult.Message = result.Succeeded ? "Thank You For Confirming Email" :
+                                                        "Error Confirming Your Email";
+            processResult.IsSucceeded = result.Succeeded;
 
             return Ok(new ApiResponse<object>
             {
                 Success = true,
-                Message = result.Message,
+                Message = processResult.Message,
                 Data = result
             });
         }

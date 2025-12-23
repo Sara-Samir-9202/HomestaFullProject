@@ -1,5 +1,6 @@
 ﻿using HomeFinish.Application.Common.Services;
 using HomeFinish.DataAccess;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using HomeFinish.Domain.Shared.Services;
 using HomeFinish.Infrastructure.Repositories;
@@ -7,8 +8,11 @@ using HomeFinish.Infrastructure.Services;
 using HomeFinish.Infrastructure.Services.User;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -17,6 +21,10 @@ var builder = WebApplication.CreateBuilder(args);
 // DbContext
 builder.Services.AddDbContext<HomeFinishDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("HomeFinishConnection")));
+//Identity User
+builder.Services.AddIdentity<User, IdentityRole>()
+    .AddEntityFrameworkStores<HomeFinishDbContext>()
+    .AddDefaultTokenProviders();
 
 // JWT
 var jwtKey = builder.Configuration["JWT:Key"]
@@ -64,6 +72,9 @@ builder.Services.AddScoped<IGenerateCode, NumericCodeGenerator>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IResetPasswordCodeRepository, ResetPasswordCodeRepository>();
+
+
 
 
 
@@ -87,7 +98,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 
+
 var app = builder.Build();
+
 
 // Middleware
 if (app.Environment.IsDevelopment())

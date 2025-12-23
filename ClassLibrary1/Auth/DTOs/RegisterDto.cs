@@ -7,17 +7,18 @@ namespace HomeFinish.Application.Auth.DTOs
     {
         [Required(ErrorMessage = "the username is required")]
         [StringLength(50, ErrorMessage = "the user name couldn't be more than 50 letters")]
-        public string FirstName { get; set; } = null!;
+        public string FirstName { get; set; } 
         [Required(ErrorMessage = "the last name is required")]
         [StringLength(50,ErrorMessage = "the last name couldn't be more than 50 letters")]
-        public string LastName { get; set; } = null!;
+        public string LastName { get; set; }
         [Required(ErrorMessage = "the email is required")]
         [EmailAddress(ErrorMessage = "the email is not valid")]
-        public string Email { get; set; } = null!;
+        public string Email { get; set; }
+        
         [Required(ErrorMessage = "the password is required")]
         [DataType(DataType.Password)]
         [StringLength(50, MinimumLength = 6, ErrorMessage = "the password must be at least 6 characters long")]
-        public string Password { get; set; } = null!;
+        public string Password { get; set; } 
         public List<RolesOfUserDto>? Roles { get; set; }
 
         public bool AgreeTerms { get; set; }
