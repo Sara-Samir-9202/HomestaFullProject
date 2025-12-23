@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 
 namespace HomeFinish.Application.SubCategory.Queries
 {
-    public class GetSubCategorybyCategoryIdQuery:IRequest<List<SubCategoryResponseDto>>
+    public class GetSubCategoryByCategoryIdQuery:IRequest<List<SubCategoryResponseDto>>
     {
         public int CategoryId { get; set; }
-        public GetSubCategorybyCategoryIdQuery(int categoryId)
+        public GetSubCategoryByCategoryIdQuery(int categoryId)
         {
             CategoryId = categoryId;
         }

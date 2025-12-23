@@ -26,6 +26,7 @@ namespace HomeFinish.DataAccess
         public DbSet<PackageItem> PackageItems => Set<PackageItem>();
         public DbSet<Review> Reviews => Set<Review>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<ResetPasswordCode> ResetPasswordCodes => Set<ResetPasswordCode>();
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -33,10 +34,14 @@ namespace HomeFinish.DataAccess
             base.OnModelCreating(builder);
 
             builder.ApplyConfigurationsFromAssembly(this.GetType().Assembly);
-            //builder.Seed();
-         //   builder.Entity<SubCategory>()
-         //.Property(sc => sc.Price)
-         //  .HasPrecision(18, 2);
+            SeedData(builder);
         }
+
+        private static void SeedData(ModelBuilder builder)
+        {
+           
+
+        }
+
     }
 }

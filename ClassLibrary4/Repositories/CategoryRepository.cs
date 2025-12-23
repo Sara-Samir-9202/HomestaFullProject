@@ -16,12 +16,12 @@ namespace HomeFinish.Infrastructure.Repositories
                 .Where(c => c.Name.Contains(keyword))
                 .ToListAsync();
         }
-        public async Task<Category> GetCategoryBySubCategoryIdAsync(int SubCategoryId)
+        public async Task<Category> GetCategoryBySubCategoryIdAsync(int subCategoryId)
         {
             return await _context.Categories
-                .Where(c => c.SubCategories.Any(sc => sc.Products.Any(p => p.SubCategoryId == SubCategoryId)))
+             .Include(c => c.SubCategories) 
+                .Where(c => c.SubCategories.Any(sc => sc.SubCategoryId == subCategoryId))
                 .FirstOrDefaultAsync();
-
         }
 
     }

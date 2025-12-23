@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace HomeFinish.Application.SubCategory.Queries.Handler
 {
-    public class GetSubCategoryByCategoryIdQueryHandler: IRequestHandler<GetSubCategorybyCategoryIdQuery, List<SubCategoryResponseDto>>
+    public class GetSubCategoryByCategoryIdQueryHandler: IRequestHandler<GetSubCategoryByCategoryIdQuery, List<SubCategoryResponseDto>>
     {
         private readonly ISubCategoryRepository _subCategoryRepository;
         private readonly IMapper _mapper;
@@ -21,8 +21,7 @@ namespace HomeFinish.Application.SubCategory.Queries.Handler
             _mapper = mapper;
         }
 
-        public async Task<List<SubCategoryResponseDto>> Handle(
-            GetSubCategorybyCategoryIdQuery request,
+        public async Task<List<SubCategoryResponseDto>> Handle(GetSubCategoryByCategoryIdQuery request,
             CancellationToken cancellationToken)
         {
             var subCategories =
