@@ -5,6 +5,6 @@ namespace HomeFinish.Application.StoreProduct.Commands
 {
     public class CreateStoreProductCommand : IRequest<StoreProductDto>
     {
-        public CreateStoreProductDto Dto { get; set; }
+        public CreateStoreProductDto Dto { get; set; } = null!;
     }
 }
