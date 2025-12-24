@@ -5,6 +5,11 @@ namespace HomeFinish.Application.StoreProduct.Queries
 {
     public class GetStoreProductsByStoreIdQuery : IRequest<IEnumerable<StoreProductDto>>
     {
-        public int StoreId { get; set; }
+        public GetStoreProductsByStoreIdQuery(int storeId)
+        {
+            StoreId = storeId;
+        }
+
+        public int StoreId { get; }
     }
 }
