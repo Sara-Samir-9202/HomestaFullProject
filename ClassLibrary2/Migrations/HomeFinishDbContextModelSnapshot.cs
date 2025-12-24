@@ -741,7 +741,8 @@ namespace HomeFinish.DataAccess.Migrations
                     b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "StoreProduct")
                         .WithMany()
                         .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
                         .WithMany("CartItems")
                         .HasForeignKey("ProductId")
