@@ -10,7 +10,8 @@ namespace HomeFinish.Application.SubCategory.Dtos
     {
         public string Name { get; set; }
         public decimal Price { get; set; }
-        public string Image { get; set; }
+        public byte[]? ImageBytes { get; set; }
+        public string? ImageExtension { get; set; }
         public int CategoryId { get; set; }
         
 
