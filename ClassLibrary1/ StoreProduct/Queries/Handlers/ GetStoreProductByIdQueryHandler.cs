@@ -5,7 +5,8 @@ using MediatR;
 
 namespace HomeFinish.Application.StoreProduct.Queries.Handlers
 {
-    public class GetStoreProductByIdQueryHandler : IRequestHandler<GetStoreProductByIdQuery, StoreProductDto>
+    public class GetStoreProductByIdQueryHandler
+        : IRequestHandler<GetStoreProductByIdQuery, StoreProductDto?>
     {
         private readonly IStoreProductRepository _repository;
 
@@ -14,23 +15,44 @@ namespace HomeFinish.Application.StoreProduct.Queries.Handlers
             _repository = repository;
         }
 
-        public async Task<StoreProductDto> Handle(GetStoreProductByIdQuery request, CancellationToken cancellationToken)
+        public async Task<StoreProductDto?> Handle(
+            GetStoreProductByIdQuery request,
+            CancellationToken cancellationToken)
         {
-            var storeProduct = await _repository.GetByIdAsync(request.StoreProductId);
+            var sp = await _repository.GetByIdAsync(request.StoreProductId);
 
-            if (storeProduct == null)
+            if (sp == null)
                 return null;
 
             return new StoreProductDto
             {
-                StoreProductId = storeProduct.StoreProductId,
-                StoreId = storeProduct.StoreId,
-                StoreName = storeProduct.Store?.Name,
-                ProductId = storeProduct.ProductId,
-                ProductName = storeProduct.Product?.Name,
-                Price = storeProduct.Price,
-                Stock = storeProduct.Stock,
-                DeliveryTime = storeProduct.DeliveryTime
+                StoreProductId = sp.StoreProductId,
+                StoreId = sp.StoreId,
+                StoreName = sp.Store?.Name ?? string.Empty,
+
+                ProductId = sp.ProductId,
+                ProductName = sp.ProductName ?? sp.Product?.Name ?? "Unknown",
+                Description = sp.Description ?? sp.Product?.Description ?? string.Empty,
+                Color = sp.Color ?? sp.Product?.Color,
+                Rating = sp.Rating ?? sp.Product?.Rating,
+
+                Price = sp.Price,
+                Stock = sp.Stock,
+                DeliveryTime = sp.DeliveryTime,
+
+                CategoryId = sp.CategoryId ?? sp.Product?.SubCategory?.CategoryId ?? 0,
+                CategoryName = sp.Category?.Name ?? sp.Product?.SubCategory?.Category?.Name ?? string.Empty,
+                SubCategoryId = sp.SubCategoryId ?? sp.Product?.SubCategoryId ?? 0,
+                SubCategoryName = sp.SubCategory?.Name ?? sp.Product?.SubCategory?.Name ?? string.Empty,
+
+                Images = sp.StoreProductImages?.Select(img => new StoreProductImageDto
+                {
+                    StoreProductImageId = img.StoreProductImageId,
+                    ImageUrl = img.ImageUrl,
+                    FileName = img.FileName
+                }).ToList() ?? new List<StoreProductImageDto>(),
+
+                OriginalProductPrice = sp.Product?.Price
             };
         }
     }

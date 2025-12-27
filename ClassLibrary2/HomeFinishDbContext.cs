@@ -11,6 +11,7 @@ namespace HomeFinish.DataAccess
         {
         }
 
+         
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<SubCategory> SubCategories => Set<SubCategory>();
         public DbSet<Product> Products => Set<Product>();
@@ -28,20 +29,78 @@ namespace HomeFinish.DataAccess
         public DbSet<User> Users => Set<User>();
         public DbSet<ResetPasswordCode> ResetPasswordCodes => Set<ResetPasswordCode>();
 
+   
+        public DbSet<StoreProductImage> StoreProductImages => Set<StoreProductImage>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            // CartItem → Product
+            builder.Entity<CartItem>()
+                .HasOne(ci => ci.Product)
+                .WithMany(p => p.CartItems)
+                .HasForeignKey(ci => ci.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // OrderItem → Product
+            builder.Entity<OrderItem>()
+                .HasOne(oi => oi.Product)
+                .WithMany(p => p.OrderItems)
+                .HasForeignKey(oi => oi.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Order → OrderItems
+            builder.Entity<Order>()
+                .HasMany(o => o.OrderItems)
+                .WithOne(oi => oi.Order)
+                .HasForeignKey(oi => oi.OrderId);
             base.OnModelCreating(builder);
 
+             
+            builder.Entity<StoreProduct>()
+                .HasOne(sp => sp.Category)
+                .WithMany()
+                .HasForeignKey(sp => sp.CategoryId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);  
+
+          
+            builder.Entity<StoreProduct>()
+                .HasOne(sp => sp.SubCategory)
+                .WithMany()
+                .HasForeignKey(sp => sp.SubCategoryId)
+                .OnDelete(DeleteBehavior.NoAction)
+                .IsRequired(false);  
+
+             
+            builder.Entity<StoreProduct>()
+                .HasOne(sp => sp.Store)
+                .WithMany(s => s.StoreProducts)
+                .HasForeignKey(sp => sp.StoreId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+           
+            builder.Entity<StoreProduct>()
+                .HasOne(sp => sp.Product)
+                .WithMany(p => p.StoreProducts)
+                .HasForeignKey(sp => sp.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+         
+            builder.Entity<StoreProductImage>()
+                .HasOne(spi => spi.StoreProduct)
+                .WithMany(sp => sp.StoreProductImages)
+                .HasForeignKey(spi => spi.StoreProductId)
+                .OnDelete(DeleteBehavior.Cascade);  
+
+         
             builder.ApplyConfigurationsFromAssembly(this.GetType().Assembly);
+
             SeedData(builder);
         }
 
         private static void SeedData(ModelBuilder builder)
         {
-           
-
+          
         }
-
     }
 }

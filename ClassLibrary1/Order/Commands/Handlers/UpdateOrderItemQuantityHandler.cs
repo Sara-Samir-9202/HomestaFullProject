@@ -21,7 +21,7 @@ namespace HomeFinish.Application.Order.Commands.Handlers
 
             item.Quantity = request.Quantity;
 
-            var order = await _orderRepo.GetByIdAsync(item.OrderId);
+            var order = await _orderRepo.GetOrderByIdAsync(item.OrderId);
             order.TotalPrice = order.OrderItems.Sum(i => i.UnitPrice * i.Quantity);
 
              _orderRepo.Update(order);
