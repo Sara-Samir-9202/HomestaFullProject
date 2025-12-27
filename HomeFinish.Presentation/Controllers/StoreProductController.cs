@@ -17,16 +17,25 @@ namespace HomeFinish.Presentation.Controllers
             _mediator = mediator;
         }
 
-        // GET: api/StoreProduct/store/{storeId}
+         
         [HttpGet("store/{storeId}")]
         public async Task<IActionResult> GetStoreProductsByStoreId(int storeId)
         {
-            var query = new GetStoreProductsByStoreIdQuery { StoreId = storeId };
+            var query = new GetStoreProductsByStoreIdQuery(storeId);
             var result = await _mediator.Send(query);
             return Ok(result);
         }
 
-        // GET: api/StoreProduct/{id}
+         
+        [HttpGet("product/{productId}")]
+        public async Task<IActionResult> GetStoresByProductId(int productId)
+        {
+            var query = new GetStoresByProductIdQuery { ProductId = productId };
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+         
         [HttpGet("{id}")]
         public async Task<IActionResult> GetStoreProductById(int id)
         {
@@ -39,42 +48,176 @@ namespace HomeFinish.Presentation.Controllers
             return Ok(result);
         }
 
-        // POST: api/StoreProduct
+        
         [HttpPost]
-        public async Task<IActionResult> CreateStoreProduct([FromBody] CreateStoreProductDto dto)
+        [Consumes("multipart/form-data")]  
+        public async Task<IActionResult> CreateStoreProduct([FromForm] CreateStoreProductDto dto)
         {
-            var command = new CreateStoreProductCommand { Dto = dto };
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetStoreProductById), new { id = result.StoreProductId }, result);
+            try
+            {
+                var command = new CreateStoreProductCommand { Dto = dto };
+                var result = await _mediator.Send(command);
+
+                return CreatedAtAction(
+                    nameof(GetStoreProductById),
+                    new { id = result.StoreProductId },
+                    result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred", details = ex.Message });
+            }
         }
 
-        // PUT: api/StoreProduct/{id}
+        
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateStoreProduct(int id, [FromBody] UpdateStoreProductDto dto)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UpdateStoreProduct(int id, [FromForm] UpdateStoreProductDto dto)
         {
             if (id != dto.StoreProductId)
                 return BadRequest(new { message = "ID mismatch" });
 
-            var command = new UpdateStoreProductCommand { Dto = dto };
-            var result = await _mediator.Send(command);
+            try
+            {
+                var command = new UpdateStoreProductCommand { Dto = dto };
+                var result = await _mediator.Send(command);
+
+                if (result == null)
+                    return NotFound(new { message = "Store product not found" });
+
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred", details = ex.Message });
+            }
+        }
+
+        
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteStoreProduct(int id)
+        {
+            try
+            {
+                var command = new DeleteStoreProductCommand { StoreProductId = id };
+                var result = await _mediator.Send(command);
+
+                if (!result)
+                    return NotFound(new { message = "Store product not found" });
+
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred while deleting", details = ex.Message });
+            }
+        }
+
+         
+        [HttpPost("with-details")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> CreateStoreProductWithDetails([FromForm] CreateStoreProductWithDetailsDto dto)
+        {
+            try
+            {
+                
+                var createDto = new CreateStoreProductDto
+                {
+                    StoreId = dto.StoreId,
+                    ProductId = dto.ProductId,
+                    ProductName = dto.ProductName,
+                    Description = dto.Description,
+                    Price = dto.Price,
+                    Stock = dto.Stock,
+                    DeliveryTime = dto.DeliveryTime,
+                    CategoryId = dto.CategoryId,
+                    SubCategoryId = dto.SubCategoryId,
+                    Color = dto.Color,
+                    Rating = dto.Rating,
+                    Images = dto.Images
+                };
+
+                var command = new CreateStoreProductCommand { Dto = createDto };
+                var result = await _mediator.Send(command);
+
+                return CreatedAtAction(
+                    nameof(GetStoreProductById),
+                    new { id = result.StoreProductId },
+                    result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred", details = ex.Message });
+            }
+        }
+
+        
+        [HttpGet("{storeProductId}/images")]
+        public async Task<IActionResult> GetStoreProductImages(int storeProductId)
+        {
+            var query = new GetStoreProductByIdQuery { StoreProductId = storeProductId };
+            var result = await _mediator.Send(query);
 
             if (result == null)
                 return NotFound(new { message = "Store product not found" });
 
-            return Ok(result);
+            return Ok(result.Images);
         }
 
-        // DELETE: api/StoreProduct/{id}
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteStoreProduct(int id)
+        
+        [HttpDelete("{storeProductId}/images/{imageId}")]
+        public async Task<IActionResult> DeleteStoreProductImage(int storeProductId, int imageId)
         {
-            var command = new DeleteStoreProductCommand { StoreProductId = id };
-            var result = await _mediator.Send(command);
+            try
+            {
+                
+                var updateDto = new UpdateStoreProductDto
+                {
+                    StoreProductId = storeProductId,
+                    ImageIdsToDelete = new List<int> { imageId },
+                     
+                    Price = 0,  
+                    Stock = 0,
+                    DeliveryTime = 1
+                };
 
-            if (!result)
-                return NotFound(new { message = "Store product not found" });
+                var command = new UpdateStoreProductCommand { Dto = updateDto };
+                await _mediator.Send(command);
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = "An error occurred", details = ex.Message });
+            }
         }
     }
 }
