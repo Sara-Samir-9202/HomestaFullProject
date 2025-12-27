@@ -11,7 +11,7 @@ namespace HomeFinish.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int CategoryId { get; set; }
         public string Name { get; set; } = string.Empty;
-        public string ImageUrl { get; set; } = string.Empty;
+        public string ImagePath { get; set; } = string.Empty;
         public ICollection<SubCategory> SubCategories { get; set; }
 
     }
