@@ -213,17 +213,54 @@ namespace HomeFinish.Presentation.Controllers
                 new { userId = user.Id, code = code }, // Params
                 Request.Scheme);       // http/https
 
-            // ترميز الرابط للأمان
-            var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
+            //// ترميز الرابط للأمان
+            //var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
 
             // إرسال الإيميل
-            await _emailSender.SendEmailAsync(
-                newUser.Email!,
-                "Confirm Your Email",
-                $"Please confirm your account by <a href='{encodedUrl}'>clicking here</a>."
-            );
+            var userRole = dto.Roles.Select(r => r.roleName.ToLower().ToString() == "user").ToString();
+            if (userRole == "user")
+            {
+                await _emailSender.SendEmailAsync(
+                    newUser.Email!,
+                    "Confirm Your Email",
+                    $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>."
+                );
+            }
+            else {
+                var sellerOrAdminRoleCallbackUrl = Url.Action(
+                     "ResendEmailConfirmation",
+                     "Auth",
+                     new { userId = user.Id, code = code, email= user.Email }, // Params
+                Request.Scheme);    // http/https
 
-            return Ok(new { message = "User created successfully" });
+                
+                    
+                var admins = (await _userManager.GetUsersInRoleAsync("Admin"));
+                foreach(var admin in admins)
+                {
+
+                var adminEmail = admin?.Email;
+                    await _emailSender.SendEmailAsync(
+                     adminEmail,
+                    $"Confirm this {dto.Roles.FirstOrDefault(r => r.isSelected).roleName}",
+                        $@"
+                        <p><strong>Name:</strong> {dto.FirstName} {dto.LastName}</p>
+                        <br />
+                        <p><strong>Email:</strong> {dto.Email}</p>
+                        <br />
+                        <a href='{sellerOrAdminRoleCallbackUrl}'>
+                        <br />
+                        Press here to let him login if it is not fake
+                        </a>
+    "
+     );
+
+                }
+
+            }
+
+
+                return Ok(new { message = "User created successfully" });
         }
 
         [HttpPost("logout")]
@@ -232,14 +269,18 @@ namespace HomeFinish.Presentation.Controllers
             await HttpContext.SignOutAsync();
             return Ok(new { message = "Logged out successfully" });
         }
-        [HttpPost("ResendEmailConfirmation")]
-        public async Task<IActionResult> ResendEmailConfirmation([EmailAddress, Required] string email)
+        [HttpGet("ResendEmailConfirmation")]
+        public async Task<IActionResult> ResendEmailConfirmation(string userId, string code, string email)
         {
-            var callBackUrl = await _authService.GenerateConfirmEmailUrl(email);
-            var encodedUrl = HtmlEncoder.Default.Encode(callBackUrl);
-
-            await _emailSender.SendEmailAsync(email, "Confirm Your Email",
-                $"Please confirm your account by <a href='{encodedUrl}'>clicking here</a>.");
+            var callbackUrl = Url.Action(
+                "ConfirmEmail",        // Action
+                "Auth",                // Controller
+                new { userId = userId, code = code }, // Params
+                Request.Scheme);
+            await _emailSender.SendEmailAsync(
+                    email,
+                    "Confirm Your Email",
+                    $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>.");
 
             return Ok(new ApiResponse<object>
             {
@@ -271,7 +312,7 @@ namespace HomeFinish.Presentation.Controllers
                 return BadRequest( "No user With this ID" );
             }
 
-            code =Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+            //code =Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
                     
             var result = await _userManager.ConfirmEmailAsync(user, code);
 

@@ -103,11 +103,15 @@ var app = builder.Build();
 
 
 // Middleware
-if (app.Environment.IsDevelopment())
+
+app.UseSwagger();
+
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "HomeFinish API v1");
+    //c.RoutePrefix = string.Empty; // يخلي Swagger هو الصفحة الرئيسية
+});
+
 
 app.UseHttpsRedirection();
 app.UseAuthentication();
