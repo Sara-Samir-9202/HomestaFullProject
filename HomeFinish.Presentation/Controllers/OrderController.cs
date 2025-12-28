@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using HomeFinish.Application.Order.Commands;
+using HomeFinish.Application.Order.DTOs;
 using HomeFinish.Application.Order.Queries;
 using HomeFinish.Domain.Entities;
 using MediatR;
@@ -85,7 +86,27 @@ namespace HomeFinish.Presentation.Controllers
             return Ok("Delete succeeded");
         }
 
+        [HttpPost("checkout")]
+        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
 
+            var command = new CheckoutOrderCommand
+            {
+                OrderId = dto.OrderId,
+                UserId = userId,
+                PaymentMethod = dto.PaymentMethod
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(new
+            {
+                success = result,
+                message = "Order checked out successfully"
+            });
+        }
     }
 
 }
