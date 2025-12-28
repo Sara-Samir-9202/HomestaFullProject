@@ -12,5 +12,21 @@ namespace HomeFinish.Application.Store.DTOs
         [StringLength(20)]
         [Phone]
         public string? Phone { get; set; }
+
+        [EmailAddress]
+        [StringLength(100)]
+        public string? Email { get; set; }
+
+        [StringLength(200)]
+        public string? Address { get; set; }
+
+        [StringLength(100)]
+        public string? WorkingHours { get; set; }
+
+        public bool HasWhatsapp { get; set; } = false;
+
+        public bool HasSms { get; set; } = false;
+
+
     }
 }

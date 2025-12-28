@@ -15,6 +15,7 @@ namespace HomeFinish.Infrastructure.Repositories
                 throw new ArgumentException("Store ID لا يمكن أن يكون null");
 
             var store = await _context.Stores
+                .Include(s => s.Seller)
                 .FirstOrDefaultAsync(s => s.StoreId == storeId);
 
             if (store == null)
@@ -23,13 +24,20 @@ namespace HomeFinish.Infrastructure.Repositories
             return store;
         }
 
-
-
-        public async Task<Store?> GetStoreWithProducts(int id)
+        public async Task<Store> GetStoreWithProducts(int id)
         {
             return await _context.Stores
+                .Include(s => s.Seller)
                 .Include(s => s.StoreProducts)
                 .FirstOrDefaultAsync(s => s.StoreId == id);
+        }
+
+        public async Task<IEnumerable<Store>> GetStoresBySellerId(string sellerId)
+        {
+            return await _context.Stores
+                .Include(s => s.Seller)
+                .Where(s => s.SellerId == sellerId)
+                .ToListAsync();
         }
     }
 }

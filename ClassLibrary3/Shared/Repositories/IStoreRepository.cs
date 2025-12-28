@@ -7,6 +7,6 @@ namespace HomeFinish.Domain.Shared.Repositories
     {
         Task<Store> GetByIdAsync(int? storeId);
         Task<Store?> GetStoreWithProducts(int id);
+        Task<IEnumerable<Store>> GetStoresBySellerId(string sellerId);
     }
 }
-
