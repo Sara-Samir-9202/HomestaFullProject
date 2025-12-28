@@ -1,4 +1,5 @@
-﻿using HomeFinish.Application.Common.Services;
+﻿using HomeFinish.Application.Category.Services;
+using HomeFinish.Application.Common.Services;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
@@ -73,7 +74,8 @@ builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IResetPasswordCodeRepository, ResetPasswordCodeRepository>();
-
+builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+builder.Services.AddScoped<CategoryService>();
 
 
 
@@ -101,14 +103,17 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 var app = builder.Build();
 
-
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
 // Middleware
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -116,3 +121,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+
