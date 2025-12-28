@@ -84,7 +84,6 @@ namespace HomeFinish.DataAccess.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryId"));
 
                     b.Property<string>("ImagePath")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
@@ -268,11 +267,9 @@ namespace HomeFinish.DataAccess.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("ExpiryDate")
@@ -282,7 +279,6 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Token")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -738,11 +734,6 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasForeignKey("CartId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "StoreProduct")
-                        .WithMany()
-                        .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
                         .WithMany("CartItems")
