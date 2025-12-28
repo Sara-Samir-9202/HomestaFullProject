@@ -39,9 +39,6 @@ namespace HomeFinish.Application.Order.Commands.Handlers
             order.TotalPrice = order.OrderItems.Sum(i => i.UnitPrice * i.Quantity);
             await _orderRepo.AddAsync(order);
             await _orderRepo.SaveAsync();
-            cart.IsCheckedOut = true;
-            await _cartRepo.ClearCartAsync(request.UserId);
-            await _cartRepo.SaveAsync();
             return order.OrderId;
         }
 
