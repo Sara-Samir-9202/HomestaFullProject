@@ -16,13 +16,14 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
-        //[Authorize(Roles = "Seller")]
+        [Authorize(Roles = "Seller,Admin")]
         [HttpPost("Create")]
-        public async Task<IActionResult> Create(ProductDTO dto)
+        public async Task<IActionResult> Create([FromBody] ProductDTO dto)
         {
             var response = await _mediator.Send(new CreateProductCommand(dto));
             return Ok(response);
         }
+
         [HttpPut("Update")]
         public async Task<IActionResult> Update(int id, ProductDTO dto)
         {
