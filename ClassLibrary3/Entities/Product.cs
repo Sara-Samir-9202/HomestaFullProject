@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HomeFinish.Domain.Entities
 {
@@ -7,32 +6,36 @@ namespace HomeFinish.Domain.Entities
     {
         [Key]
         public int ProductId { get; set; }
-        [ForeignKey("SubCategory")]
-        public int SubCategoryId { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public string Color { get; set; }
+        [Required]
+        public string Name { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public List<string> Color { get; set; } = new();
         public decimal Price { get; set; }
         public int Rating { get; set; }
-        public SubCategory SubCategory { get; set; }
-        public ICollection<StoreProduct> StoreProducts { get; set; }
+        public int Quantity { get; set; }
+        public int Discount { get; set; }
+        public int DeliveryTime { get; set; }
+        public int SubCategoryId { get; set; }
+        public SubCategory SubCategory { get; set; } = null!;
+        public int StoreId { get; set; }
+        public Store Store { get; set; } = null!;
+
         public ICollection<ProductImage> ProductImage { get; set; }
+            = new List<ProductImage>();
+
+        //public ICollection<StoreProduct> StoreProducts { get; set; }
+        //    = new List<StoreProduct>();
+
         public ICollection<PackageItem> PackageItems { get; set; }
+            = new List<PackageItem>();
+
         public ICollection<Review> Reviews { get; set; }
+            = new List<Review>();
 
-        public ICollection<CartItem>? CartItems { get; set; }
-        public ICollection<OrderItem>? OrderItems { get; set; }
+        public ICollection<CartItem> CartItems { get; set; }
+            = new List<CartItem>();
 
-
-
-
+        public ICollection<OrderItem> OrderItems { get; set; }
+            = new List<OrderItem>();
     }
 }
-
-
-
-
-
-
-
-

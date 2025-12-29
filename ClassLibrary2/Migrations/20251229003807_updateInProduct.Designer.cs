@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HomeFinish.DataAccess.Migrations
 {
     [DbContext(typeof(HomeFinishDbContext))]
-    [Migration("20251224131327_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20251229003807_updateInProduct")]
+    partial class updateInProduct
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -60,17 +60,20 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("CartId")
                         .HasColumnType("int");
 
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<int>("StoreProductId")
-                        .HasColumnType("int");
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("CartItemId");
 
                     b.HasIndex("CartId");
 
-                    b.HasIndex("StoreProductId");
+                    b.HasIndex("ProductId");
 
                     b.ToTable("CartItem");
                 });
@@ -83,7 +86,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryId"));
 
-                    b.Property<string>("ImageUrl")
+                    b.Property<string>("ImagePath")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
@@ -135,10 +138,10 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int>("ProductId")
                         .HasColumnType("int");
 
-                    b.Property<int>("StoreProductId")
+                    b.Property<int>("Quantity")
                         .HasColumnType("int");
 
                     b.Property<decimal>("UnitPrice")
@@ -148,7 +151,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.HasIndex("StoreProductId");
+                    b.HasIndex("ProductId");
 
                     b.ToTable("OrderItems");
                 });
@@ -212,10 +215,14 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<string>("Color")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("DeliveryTime")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
@@ -224,10 +231,18 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
+                    b.Property<int>("Stock")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SubCategoryId")
                         .HasColumnType("int");
 
                     b.HasKey("ProductId");
+
+                    b.HasIndex("StoreId");
 
                     b.HasIndex("SubCategoryId");
 
@@ -256,6 +271,34 @@ namespace HomeFinish.DataAccess.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("ProductImages");
+                });
+
+            modelBuilder.Entity("HomeFinish.Domain.Entities.ResetPasswordCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ResetPasswordCodes");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Review", b =>
@@ -363,84 +406,6 @@ namespace HomeFinish.DataAccess.Migrations
                     b.ToTable("StoreLocations");
                 });
 
-            modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProduct", b =>
-                {
-                    b.Property<int>("StoreProductId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StoreProductId"));
-
-                    b.Property<int?>("CategoryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Color")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("DeliveryTime")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ProductName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("Rating")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Stock")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StoreId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("SubCategoryId")
-                        .HasColumnType("int");
-
-                    b.HasKey("StoreProductId");
-
-                    b.HasIndex("CategoryId");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("StoreId");
-
-                    b.HasIndex("SubCategoryId");
-
-                    b.ToTable("StoreProducts");
-                });
-
-            modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProductImage", b =>
-                {
-                    b.Property<int>("StoreProductImageId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StoreProductImageId"));
-
-                    b.Property<string>("FileName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ImageUrl")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("StoreProductId")
-                        .HasColumnType("int");
-
-                    b.HasKey("StoreProductImageId");
-
-                    b.HasIndex("StoreProductId");
-
-                    b.ToTable("StoreProductImages");
-                });
-
             modelBuilder.Entity("HomeFinish.Domain.Entities.SubCategory", b =>
                 {
                     b.Property<int>("SubCategoryId")
@@ -452,7 +417,7 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Image")
+                    b.Property<string>("ImagePath")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
@@ -707,15 +672,15 @@ namespace HomeFinish.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "StoreProduct")
-                        .WithMany()
-                        .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
+                        .WithMany("CartItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Cart");
 
-                    b.Navigation("StoreProduct");
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Order", b =>
@@ -735,10 +700,10 @@ namespace HomeFinish.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "Product")
-                        .WithMany()
-                        .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Order");
@@ -767,11 +732,19 @@ namespace HomeFinish.DataAccess.Migrations
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Product", b =>
                 {
+                    b.HasOne("HomeFinish.Domain.Entities.Store", "Store")
+                        .WithMany("Product")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("HomeFinish.Domain.Entities.SubCategory", "SubCategory")
                         .WithMany("Products")
                         .HasForeignKey("SubCategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Store");
 
                     b.Navigation("SubCategory");
                 });
@@ -830,50 +803,6 @@ namespace HomeFinish.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Store");
-                });
-
-            modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProduct", b =>
-                {
-                    b.HasOne("HomeFinish.Domain.Entities.Category", "Category")
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
-                        .WithMany("StoreProducts")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("HomeFinish.Domain.Entities.Store", "Store")
-                        .WithMany("StoreProducts")
-                        .HasForeignKey("StoreId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("HomeFinish.Domain.Entities.SubCategory", "SubCategory")
-                        .WithMany()
-                        .HasForeignKey("SubCategoryId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.Navigation("Category");
-
-                    b.Navigation("Product");
-
-                    b.Navigation("Store");
-
-                    b.Navigation("SubCategory");
-                });
-
-            modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProductImage", b =>
-                {
-                    b.HasOne("HomeFinish.Domain.Entities.StoreProduct", "StoreProduct")
-                        .WithMany("StoreProductImages")
-                        .HasForeignKey("StoreProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("StoreProduct");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.SubCategory", b =>
@@ -960,25 +889,22 @@ namespace HomeFinish.DataAccess.Migrations
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Product", b =>
                 {
+                    b.Navigation("CartItems");
+
+                    b.Navigation("OrderItems");
+
                     b.Navigation("PackageItems");
 
                     b.Navigation("ProductImage");
 
                     b.Navigation("Reviews");
-
-                    b.Navigation("StoreProducts");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Store", b =>
                 {
+                    b.Navigation("Product");
+
                     b.Navigation("StoreLocations");
-
-                    b.Navigation("StoreProducts");
-                });
-
-            modelBuilder.Entity("HomeFinish.Domain.Entities.StoreProduct", b =>
-                {
-                    b.Navigation("StoreProductImages");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.SubCategory", b =>

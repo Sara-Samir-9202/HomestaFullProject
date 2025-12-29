@@ -4,6 +4,7 @@ using HomeFinish.Application.Product.Commands;
 using HomeFinish.Application.Product.DTOs;
 using HomeFinish.Application.Product.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
+        [Authorize(Roles = "User")]
         [HttpPost("Create")]
         public async Task<IActionResult> Create(ProductDTO dto)
         {
