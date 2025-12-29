@@ -11,8 +11,8 @@ namespace HomeFinish.DataAccess
         {
         }
 
-
         public DbSet<Category> Categories => Set<Category>();
+        public DbSet<ColorProduct> ColorProduct => Set<ColorProduct>();
         public DbSet<SubCategory> SubCategories => Set<SubCategory>();
         public DbSet<Product> Products => Set<Product>();
         public DbSet<ProductImage> ProductImages => Set<ProductImage>();

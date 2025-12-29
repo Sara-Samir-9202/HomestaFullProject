@@ -94,6 +94,27 @@ namespace HomeFinish.DataAccess.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("HomeFinish.Domain.Entities.ColorProduct", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ColorProduct");
+                });
+
             modelBuilder.Entity("HomeFinish.Domain.Entities.Order", b =>
                 {
                     b.Property<int>("OrderId")
@@ -208,9 +229,6 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductId"));
-
-                    b.Property<string>("Color")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("DeliveryTime")
                         .HasColumnType("int");
@@ -683,6 +701,17 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("HomeFinish.Domain.Entities.ColorProduct", b =>
+                {
+                    b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
+                        .WithMany("Colors")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("HomeFinish.Domain.Entities.Order", b =>
                 {
                     b.HasOne("HomeFinish.Domain.Entities.User", "User")
@@ -890,6 +919,8 @@ namespace HomeFinish.DataAccess.Migrations
             modelBuilder.Entity("HomeFinish.Domain.Entities.Product", b =>
                 {
                     b.Navigation("CartItems");
+
+                    b.Navigation("Colors");
 
                     b.Navigation("OrderItems");
 

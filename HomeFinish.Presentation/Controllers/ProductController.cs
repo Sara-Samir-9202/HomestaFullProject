@@ -1,11 +1,8 @@
-﻿using HomeFinish.Application.Order.Commands;
-using HomeFinish.Application.Order.Queries;
-using HomeFinish.Application.Product.Commands;
+﻿using HomeFinish.Application.Product.Commands;
 using HomeFinish.Application.Product.DTOs;
 using HomeFinish.Application.Product.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HomeFinish.Presentation.Controllers
@@ -19,7 +16,6 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
-        [Authorize(Roles = "User")]
         [HttpPost("Create")]
         public async Task<IActionResult> Create(ProductDTO dto)
         {
@@ -29,13 +25,13 @@ namespace HomeFinish.Presentation.Controllers
         [HttpPut("Update")]
         public async Task<IActionResult> Update(int id, ProductDTO dto)
         {
-            var response = await _mediator.Send(new UpdateProductCommand(id,dto));
+            var response = await _mediator.Send(new UpdateProductCommand(id, dto));
             return Ok(response);
         }
         [HttpDelete("Delete")]
         public async Task<bool> Delete(int productId)
         {
-            var response = await _mediator.Send(new DeleteProductCommand (productId));
+            var response = await _mediator.Send(new DeleteProductCommand(productId));
             return response;
         }
         [HttpGet("GetAllProducts")]

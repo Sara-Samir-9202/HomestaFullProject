@@ -9,7 +9,6 @@ namespace HomeFinish.Domain.Entities
         [Required]
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public List<string> Color { get; set; } = new();
         public decimal Price { get; set; }
         public int Rating { get; set; }
         public int Quantity { get; set; }
@@ -22,6 +21,8 @@ namespace HomeFinish.Domain.Entities
 
         public ICollection<ProductImage> ProductImage { get; set; }
             = new List<ProductImage>();
+        public ICollection<ColorProduct> Colors { get; set; }
+            = new List<ColorProduct>();
 
         //public ICollection<StoreProduct> StoreProducts { get; set; }
         //    = new List<StoreProduct>();
