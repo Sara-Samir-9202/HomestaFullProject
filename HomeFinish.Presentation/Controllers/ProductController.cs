@@ -16,6 +16,7 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
+        //[Authorize(Roles = "Seller")]
         [HttpPost("Create")]
         public async Task<IActionResult> Create(ProductDTO dto)
         {

@@ -15,9 +15,11 @@ namespace HomeFinish.Domain.Entities
         public int Discount { get; set; }
         public int DeliveryTime { get; set; }
         public int SubCategoryId { get; set; }
-        public SubCategory SubCategory { get; set; } = null!;
+        public SubCategory SubCategory { get; set; }
         public int StoreId { get; set; }
-        public Store Store { get; set; } = null!;
+        public Store Store { get; set; }
+        public int CategoryId { get; set; }
+        public Category Category{ get; set; } 
 
         public ICollection<ProductImage> ProductImage { get; set; }
             = new List<ProductImage>();

@@ -11,6 +11,7 @@
         public int Discount { get; set; }
         public int DeliveryTime { get; set; }
         public int SubCategoryId { get; set; }
+        public int CategoryId { get; set; }
         public int StoreId { get; set; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using HomeFinish.Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
 
 namespace HomeFinish.DataAccess
 {
@@ -60,6 +61,12 @@ namespace HomeFinish.DataAccess
     .WithMany(s => s.Product)  // make sure you add a Products collection in Store
     .HasForeignKey(p => p.StoreId)
     .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Product>()
+      .HasOne(p => p.Category)
+      .WithMany()
+      .HasForeignKey(p => p.CategoryId)
+      .OnDelete(DeleteBehavior.Restrict);
 
 
 

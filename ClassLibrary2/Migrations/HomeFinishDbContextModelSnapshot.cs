@@ -230,6 +230,9 @@ namespace HomeFinish.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductId"));
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
                     b.Property<int>("DeliveryTime")
                         .HasColumnType("int");
 
@@ -259,6 +262,8 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("ProductId");
+
+                    b.HasIndex("CategoryId");
 
                     b.HasIndex("StoreId");
 
@@ -761,6 +766,12 @@ namespace HomeFinish.DataAccess.Migrations
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Product", b =>
                 {
+                    b.HasOne("HomeFinish.Domain.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("HomeFinish.Domain.Entities.Store", "Store")
                         .WithMany("Product")
                         .HasForeignKey("StoreId")
@@ -772,6 +783,8 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasForeignKey("SubCategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Category");
 
                     b.Navigation("Store");
 
