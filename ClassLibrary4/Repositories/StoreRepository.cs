@@ -28,7 +28,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<Store?> GetStoreWithProducts(int id)
         {
             return await _context.Stores
-                .Include(s => s.StoreProducts)
+              
                 .FirstOrDefaultAsync(s => s.StoreId == id);
         }
     }

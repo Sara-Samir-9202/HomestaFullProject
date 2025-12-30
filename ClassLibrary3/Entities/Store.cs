@@ -16,7 +16,8 @@ namespace HomeFinish.Domain.Entities
 
         // Relationships
         public ICollection<StoreLocation> StoreLocations { get; set; } = new List<StoreLocation>();
-        public ICollection<StoreProduct> StoreProducts { get; set; } = new List<StoreProduct>();
+        public ICollection<Product> Product { get; set; } = new List<Product>();
+        //public ICollection<StoreProduct> StoreProducts { get; set; } = new List<StoreProduct>();
     }
 
 }

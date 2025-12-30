@@ -61,7 +61,7 @@ namespace HomeFinish.Application.Store.Handlers
                 StoreId = store.StoreId,
                 Name = store.Name,
                 Phone = store.Phone,
-                TotalProducts = store.StoreProducts?.Count ?? 0,
+                //TotalProducts = store.StoreProducts?.Count ?? 0,
                 TotalLocations = store.StoreLocations?.Count ?? 0
             };
         }

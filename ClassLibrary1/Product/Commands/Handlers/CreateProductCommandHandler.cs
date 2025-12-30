@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
-using HomeFinish.Infrastructure.Repositories;
 using MediatR;
 
 
@@ -26,13 +26,16 @@ namespace HomeFinish.Application.Product.Commands.Handlers
             try
             {
                 var productMapper = _mapper.Map<Domain.Entities.Product>(request.productDTO);
-                //var product = new Domain.Entities.Product()
-                //{
-                //    Description = request.productDTO.Description,
-                //    Name = request.productDTO.Name,
-                //    SubCategoryId = request.productDTO.SubCategoryId,
-                //};
                 await _productRepository.AddAsync(productMapper);
+                await _productRepository.SaveAsync();
+                foreach (var color in request.productDTO.Colors)
+                {
+                    productMapper.Colors.Add(new ColorProduct
+                    {
+                        Color = color,
+                        ProductId = productMapper.ProductId
+                    });
+                }
                 await _productRepository.SaveAsync();
                 return "Success";
             }
