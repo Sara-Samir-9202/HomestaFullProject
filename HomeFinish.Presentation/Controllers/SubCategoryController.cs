@@ -60,7 +60,7 @@ namespace Project.Api.Controllers.SubCategory
         }
 
         // POST api/subcategory
-        [Authorize(Roles = "Admin,seller")]
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Add([FromForm] SubCategoryCreateFormDto dto)
@@ -86,7 +86,7 @@ namespace Project.Api.Controllers.SubCategory
 
             return Ok(result);
         }
-        [Authorize(Roles = "Admin,seller")]
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Update(int id, [FromForm] SubCategoryUpdateFormDto dto)
@@ -120,7 +120,7 @@ namespace Project.Api.Controllers.SubCategory
 
 
         // DELETE api/subcategory/{id}
-        [Authorize(Roles = "Admin,seller")]
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

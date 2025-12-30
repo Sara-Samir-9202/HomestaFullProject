@@ -4,8 +4,8 @@ using HomeFinish.Application.Category.Queries;
 using HomeFinish.Application.Category.Services;
 using HomeFinish.Application.SubCategory.Commands;
 using HomeFinish.Application.SubCategory.Dtos;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -23,21 +23,19 @@ namespace Project.Api.Controllers.Category
             _service = service;
 
         }
-        [AllowAnonymous]
+
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
             var result = await _mediator.Send(new GetAllCategoriesQuery());
             return Ok(result);
         }
-        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
             var result = await _mediator.Send(new GetCategoryByIdQuery(id));
             return Ok(result);
         }
-        [AllowAnonymous]
 
         [HttpGet("by-SubCategory/{SubCategoryId}")]
         public async Task<IActionResult> GetCategoryBySubCategoryIdAsync(int SubCategoryId)
@@ -46,7 +44,8 @@ namespace Project.Api.Controllers.Category
 
             return Ok(result);
         }
-        [Authorize(Roles = "Admin,seller")]
+
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Add([FromForm] CategoryCreateFormDto dto)
@@ -55,7 +54,7 @@ namespace Project.Api.Controllers.Category
             var createDto = new CategoryCreateDto
             {
                 Name = dto.Name,
-             
+
             };
 
             if (dto.Image != null)
@@ -69,16 +68,17 @@ namespace Project.Api.Controllers.Category
             var command = new CreateCategoryCommand { Dto = createDto };
             var result = await _mediator.Send(command);
 
-            return Ok(result); 
+            return Ok(result); // هنا result.ImagePath هيكون مسار الصورة
         }
-        [Authorize(Roles = "Admin,seller")]
+
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Update(int id, [FromForm] CategoryUpdateFormDto dto)
         {
             var updateDto = new CategoryUpdateDto
             {
-                Id = id,       
+                Id = id,       // ← مهم جدًا
                 Name = dto.Name,
             };
 
@@ -92,7 +92,7 @@ namespace Project.Api.Controllers.Category
 
             var command = new UpdateCategoryCommand
             {
-                Id = id,       
+                Id = id,        // ← تمرير الـ Id هنا كمان (اختياري لو الـ Handler بيستخدمه)
                 Dto = updateDto
             };
 
@@ -100,8 +100,7 @@ namespace Project.Api.Controllers.Category
 
             return Ok(result);
         }
-
-        [Authorize(Roles = "Admin,seller")]
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -115,7 +114,7 @@ namespace Project.Api.Controllers.Category
             return Ok(result);
 
         }
-        
+
 
     }
 }
