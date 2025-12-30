@@ -20,7 +20,7 @@ namespace HomeFinish.Application.Product.Queries.Handlers
         {
             try
             {
-                var productsList = await _productRepository.GetAllAsync();
+                var productsList = await _productRepository.GetAllWithColorsAsync();
                 var productsListMapper = _mapper.Map<List<ProductDTO>>(productsList);
                 return productsListMapper;
             }

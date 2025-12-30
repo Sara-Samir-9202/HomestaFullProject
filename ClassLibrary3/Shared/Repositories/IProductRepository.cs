@@ -6,6 +6,8 @@ namespace HomeFinish.Domain.Shared.Repositories
     {
         Task<IEnumerable<Product>> GetProductsBySubCategoryIdAsync(int SubCategoryId);
         public Task<Product> GetProductByIdAsync(int id);
+        Task<List<Product>> GetAllWithColorsAsync();
+
 
     }
 }

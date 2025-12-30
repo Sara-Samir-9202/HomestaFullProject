@@ -14,14 +14,23 @@ namespace HomeFinish.Infrastructure.Repositories
         }
         public async Task<Product> GetProductByIdAsync(int id)
         {
-            var product = await _context.Products.FirstOrDefaultAsync(p=> p.ProductId == id);
-            return product;
+            return await _context.Products
+                .Include(p => p.Colors)
+                .FirstOrDefaultAsync(p => p.ProductId == id);
         }
+
         public async Task<IEnumerable<Product>> GetProductsBySubCategoryIdAsync(int SubCategoryId)
         {
             return await _context.Products
                .Where(p => p.SubCategoryId == SubCategoryId)
                .ToListAsync();
         }
+        public async Task<List<Product>> GetAllWithColorsAsync()
+        {
+            return await _context.Products
+                .Include(p => p.Colors)
+                .ToListAsync();
+        }
+
     }
 }

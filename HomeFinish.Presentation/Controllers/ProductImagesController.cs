@@ -2,6 +2,7 @@
 using HomeFinish.Application.ProductImage.DTOs;
 using HomeFinish.Application.ProductImage.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HomeFinish.Presentation.Controllers
@@ -16,7 +17,7 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
-
+        [Authorize(Roles = "Seller,Admin")]
         [HttpPost("upload")]
         public async Task<IActionResult> Upload([FromForm] ProductImageCommand command)
         {
