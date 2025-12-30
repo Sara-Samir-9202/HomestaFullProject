@@ -6,7 +6,7 @@ namespace HomeFinish.Domain.Entities
 {
     public class Store
     {
-    
+
         [Key]
         public int StoreId { get; set; }
 
@@ -41,7 +41,7 @@ namespace HomeFinish.Domain.Entities
         public ICollection<StoreProduct> StoreProducts { get; set; } = new List<StoreProduct>();
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
 
+    }
+
 }
-
-
 
