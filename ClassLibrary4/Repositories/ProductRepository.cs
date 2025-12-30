@@ -12,7 +12,12 @@ namespace HomeFinish.Infrastructure.Repositories
         {
 
         }
-
+        public async Task<List<Product>> GetAllWithColorsAsync()
+        {
+            return await _context.Products
+                .Include(p => p.Colors)
+                .ToListAsync();
+        }
         public async Task<Product> GetProductByIdAsync(int id)
         {
             return await _context.Products

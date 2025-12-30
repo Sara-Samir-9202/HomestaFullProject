@@ -5,6 +5,8 @@ namespace HomeFinish.Domain.Shared.Repositories
     public interface IProductRepository : IGenericRepository<Product>
     {
         Task<Product> GetProductByIdAsync(int id);
+        Task<List<Product>> GetAllWithColorsAsync();
+
         Task<IEnumerable<Product>> GetProductsBySubCategoryIdAsync(int subCategoryId);
 
         Task<IEnumerable<Product>> GetByCategoryAsync(int categoryId);
