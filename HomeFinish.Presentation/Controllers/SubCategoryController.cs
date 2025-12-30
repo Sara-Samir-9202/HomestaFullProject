@@ -5,6 +5,8 @@ using HomeFinish.Application.SubCategory.Dtos;
 using HomeFinish.Application.SubCategory.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace Project.Api.Controllers.SubCategory
 {
@@ -20,6 +22,7 @@ namespace Project.Api.Controllers.SubCategory
         }
 
         // GET api/subcategory
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -28,6 +31,7 @@ namespace Project.Api.Controllers.SubCategory
         }
 
         // GET api/subcategory/{id}
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -35,6 +39,7 @@ namespace Project.Api.Controllers.SubCategory
             return Ok(result);
         }
         // GET api/subcategory/by-category/{categoryId}
+        [AllowAnonymous]
         [HttpGet("by-category/{categoryId}")]
         public async Task<IActionResult> GetSubCategoryByCategoryIdAsync(int categoryId)    
         {
@@ -44,6 +49,7 @@ namespace Project.Api.Controllers.SubCategory
 
         }
         // GET api/subcategory/by-Product/{productId}
+        [AllowAnonymous]
         [HttpGet("by-product/{ProductId}")]
         public async Task<IActionResult> GetSubCategoryByProductIdAsync(int ProductId)
         {
@@ -54,6 +60,7 @@ namespace Project.Api.Controllers.SubCategory
         }
 
         // POST api/subcategory
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Add([FromForm] SubCategoryCreateFormDto dto)
@@ -79,13 +86,14 @@ namespace Project.Api.Controllers.SubCategory
 
             return Ok(result);
         }
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Update(int id, [FromForm] SubCategoryUpdateFormDto dto)
         {
             var updateDto = new SubCategoryUpdateDto
             {
-                Id = id,              // مهم جدًا
+                Id = id,              
                 Name = dto.Name,
                 Price = dto.Price,
                 CategoryId = dto.CategoryId
@@ -112,6 +120,7 @@ namespace Project.Api.Controllers.SubCategory
 
 
         // DELETE api/subcategory/{id}
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
