@@ -4,6 +4,7 @@ using HomeFinish.Application.Category.Queries;
 using HomeFinish.Application.Category.Services;
 using HomeFinish.Application.SubCategory.Commands;
 using HomeFinish.Application.SubCategory.Dtos;
+using Microsoft.AspNetCore.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +21,7 @@ namespace Project.Api.Controllers.Category
         {
             _mediator = mediator;
             _service = service;
-            
+
         }
 
         [HttpGet]
@@ -44,6 +45,7 @@ namespace Project.Api.Controllers.Category
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin,Seller")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Add([FromForm] CategoryCreateFormDto dto)
@@ -52,7 +54,7 @@ namespace Project.Api.Controllers.Category
             var createDto = new CategoryCreateDto
             {
                 Name = dto.Name,
-             
+
             };
 
             if (dto.Image != null)
@@ -69,6 +71,7 @@ namespace Project.Api.Controllers.Category
             return Ok(result); // هنا result.ImagePath هيكون مسار الصورة
         }
 
+        [Authorize(Roles = "Admin,Seller")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Update(int id, [FromForm] CategoryUpdateFormDto dto)
@@ -97,6 +100,8 @@ namespace Project.Api.Controllers.Category
 
             return Ok(result);
         }
+        [Authorize(Roles = "Admin,Seller")]
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -110,7 +115,7 @@ namespace Project.Api.Controllers.Category
             return Ok(result);
 
         }
-        
+
 
     }
 }

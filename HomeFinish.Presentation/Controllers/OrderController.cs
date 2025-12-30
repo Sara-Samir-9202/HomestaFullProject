@@ -1,4 +1,6 @@
-﻿using HomeFinish.Application.Order.Commands;
+﻿using System.Security.Claims;
+using HomeFinish.Application.Order.Commands;
+using HomeFinish.Application.Order.DTOs;
 using HomeFinish.Application.Order.Queries;
 using HomeFinish.Domain.Entities;
 using MediatR;
@@ -6,11 +8,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace HomeFinish.Presentation.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class OrderController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -18,21 +22,21 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
-        [Authorize]
         [HttpGet("UserOrders")]
-        public async Task<IActionResult> GetUserOrders(string userId)
+        public async Task<IActionResult> GetUserOrders()
         {
-            //var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            //if (userId == null)
-            //    return Unauthorized("User not found");
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized("Invalid token");
             var response = await _mediator.Send(new GetUserOrdersQuery(userId));
             return Ok(response);
         }
-        [Authorize]
         [HttpGet("OrderDetails")]
-        public async Task<IActionResult> GetOrderDetails(int orderId, string userId)
+        public async Task<IActionResult> GetOrderDetails(int orderId)
         {
-            // var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized("Invalid token"); 
             var response = await _mediator.Send(new GetOrderDetailsQuery(orderId, userId));
             if (response == null) return NotFound();
             return Ok(response);
@@ -40,10 +44,18 @@ namespace HomeFinish.Presentation.Controllers
         [HttpPost("Create")]
         public async Task<IActionResult> Create(CreateOrderCommand createOrder)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized("Invalid token");
+
+            createOrder.UserId = userId; 
+
             var response = await _mediator.Send(createOrder);
             return Ok(response);
         }
         [HttpPut("status")]
+        [Authorize(Roles = "Admin,Seller")]
         public async Task<IActionResult> ChangeStatus(UpdateOrderSatusCommand command)
         {
             var result = await _mediator.Send(command);
@@ -69,12 +81,32 @@ namespace HomeFinish.Presentation.Controllers
             var result = await _mediator.Send(
                 new DeleteOrderItemCommand { OrderItemId = orderItemId });
             if (!result)
-                return NotFound("false,Order item not found");
+                return NotFound("Order item not found");
 
-            return Ok("true,Delete succeeded");
+            return Ok("Delete succeeded");
         }
 
+        [HttpPost("checkout")]
+        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
 
+            var command = new CheckoutOrderCommand
+            {
+                OrderId = dto.OrderId,
+                UserId = userId,
+                PaymentMethod = dto.PaymentMethod
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(new
+            {
+                success = result,
+                message = "Order checked out successfully"
+            });
+        }
     }
 
 }
