@@ -18,6 +18,7 @@ namespace HomeFinish.Domain.Entities
         public ICollection<Cart> Carts { get; set; } = new List<Cart>();
         public ICollection<Order> Orders { get; set; } = new List<Order>();
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
+        public ICollection<Store> Stores { get; set; } = new List<Store>();
 
     }
 }

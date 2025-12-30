@@ -4,12 +4,7 @@ namespace HomeFinish.Application.Cart.Commands
 {
     public class RemoveFromCartCommand : IRequest<bool>
     {
-        public int CartItemId { get; }
-
-        public RemoveFromCartCommand(int cartItemId)
-        {
-            CartItemId = cartItemId;
-        }
+        public string UserId { get; set; } = null!;
+        public int CartItemId { get; set; }
     }
 }
-
