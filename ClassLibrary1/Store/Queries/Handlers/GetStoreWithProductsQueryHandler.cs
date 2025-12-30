@@ -33,7 +33,7 @@ namespace HomeFinish.Application.Store.Handlers
                 HasSms = store.HasSms,
                 SellerId = store.SellerId,
                 SellerName = store.Seller?.UserName,
-                TotalProducts = store.StoreProducts?.Count ?? 0
+                //TotalProducts = store.StoreProducts?.Count ?? 0
             };
         }
     }

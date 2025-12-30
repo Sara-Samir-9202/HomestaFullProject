@@ -9,7 +9,7 @@ using System.Security.Claims;
 namespace HomeFinish.Presentation.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class StoreController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -78,7 +78,6 @@ namespace HomeFinish.Presentation.Controllers
         // ===========================
         [HttpGet("my-stores")]
         [Authorize(Roles = "Seller")]
-        
         public async Task<ActionResult<List<StoreListDto>>> GetMyStores()
         {
             var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -91,12 +90,12 @@ namespace HomeFinish.Presentation.Controllers
         // ===========================
         [HttpPost]
         [Authorize(Roles = "Seller")]
-       
         public async Task<ActionResult<StoreDto>> CreateStore([FromBody] CreateStoreDto dto)
         {
             try
             {
-                var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
                 var command = new CreateStoreCommand(dto, sellerId);
                 var store = await _mediator.Send(command);
 
@@ -108,7 +107,10 @@ namespace HomeFinish.Presentation.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new { message = ex.Message });
+                return BadRequest(new
+                {
+                    message = ex.InnerException?.Message ?? ex.Message
+                });
             }
         }
 
@@ -117,7 +119,6 @@ namespace HomeFinish.Presentation.Controllers
         // ===========================
         [HttpPut("{id}")]
         [Authorize(Roles = "Seller")]
-        
         public async Task<ActionResult<StoreDto>> UpdateStore(int id, [FromBody] UpdateStoreDto dto)
         {
             if (id != dto.StoreId)
@@ -125,7 +126,7 @@ namespace HomeFinish.Presentation.Controllers
 
             try
             {
-                var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
                 var store = await _mediator.Send(new UpdateStoreCommand(dto, sellerId));
                 return Ok(store);
             }
@@ -139,13 +140,12 @@ namespace HomeFinish.Presentation.Controllers
         // DELETE: api/Store/{id}
         // ===========================
         [HttpDelete("{id}")]
-         [Authorize(Roles = "Seller")]
-        
+        [Authorize(Roles = "Seller")]
         public async Task<IActionResult> DeleteStore(int id)
         {
             try
             {
-                var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var sellerId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
                 var result = await _mediator.Send(new DeleteStoreCommand(id, sellerId));
 
                 if (!result)

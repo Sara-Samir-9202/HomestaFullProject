@@ -114,11 +114,11 @@ namespace HomeFinish.DataAccess
                 .IsRequired(false);
 
             // StoreProduct → Store
-            builder.Entity<StoreProduct>()
+           /* builder.Entity<StoreProduct>()
                 .HasOne(sp => sp.Store)
                 .WithMany(s => s.StoreProducts)
                 .HasForeignKey(sp => sp.StoreId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict);*/
 
             // StoreProduct → Product
             builder.Entity<StoreProduct>()
@@ -148,11 +148,11 @@ namespace HomeFinish.DataAccess
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Entity<Review>()
+           /* builder.Entity<Review>()
                 .HasOne(r => r.Store)
                 .WithMany(s => s.Reviews)
                 .HasForeignKey(r => r.StoreId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Cascade);*/
 
 
             // Product default quantity
