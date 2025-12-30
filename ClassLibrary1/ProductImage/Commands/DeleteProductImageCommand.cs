@@ -1,5 +1,4 @@
-﻿using HomeFinish.Application.ProductImage.DTOs;
-using MediatR;
+﻿using MediatR;
 
 namespace HomeFinish.Application.ProductImage.Commands
 {

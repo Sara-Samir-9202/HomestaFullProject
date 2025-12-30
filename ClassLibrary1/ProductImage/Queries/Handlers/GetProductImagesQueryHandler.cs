@@ -17,17 +17,16 @@ namespace HomeFinish.Application.ProductImage.Queries.Handlers
         {
             var images = await _repo.GetAllImageAsync(i => i.ProductId == request.ProductId);
 
-            if (images == null || !images.Any())
-                return new List<ProductImageDto>();
-
-            return images.Select(i => new ProductImageDto
-            {
-                ProductImageId = i.ProductImageId,
-                ProductId = i.ProductId,
-                FileName = i.FileName,
-                ImageUrl = i.ImageUrl,
-                Image = null
-            }).ToList();
+            return images
+                .GroupBy(i => i.ProductId)
+                .Select(g => new ProductImageDto
+                {
+                    ProductId = g.Key,
+                    ImageUrls = g.Select(img => img.ImageUrl).ToList() // URLs only
+                })
+                .ToList();
         }
+
+
     }
 }

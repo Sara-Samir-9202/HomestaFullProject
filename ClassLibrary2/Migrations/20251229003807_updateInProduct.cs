@@ -6,7 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace HomeFinish.DataAccess.Migrations
 {
     /// <inheritdoc />
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
     public partial class updateStore : Migration
+========
+    public partial class updateInProduct : Migration
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -65,7 +69,11 @@ namespace HomeFinish.DataAccess.Migrations
                     CategoryId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                     ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true)
+========
+                    ImagePath = table.Column<string>(type: "nvarchar(max)", nullable: true)
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                 },
                 constraints: table =>
                 {
@@ -215,7 +223,7 @@ namespace HomeFinish.DataAccess.Migrations
                 {
                     CartId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsCheckedOut = table.Column<bool>(type: "bit", nullable: false)
@@ -227,8 +235,7 @@ namespace HomeFinish.DataAccess.Migrations
                         name: "FK_Carts_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -290,7 +297,11 @@ namespace HomeFinish.DataAccess.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                     Image = table.Column<string>(type: "nvarchar(max)", nullable: true),
+========
+                    ImagePath = table.Column<string>(type: "nvarchar(max)", nullable: true),
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                     CategoryId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
@@ -332,6 +343,7 @@ namespace HomeFinish.DataAccess.Migrations
                 {
                     ProductId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                     SubCategoryId = table.Column<int>(type: "int", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -340,10 +352,27 @@ namespace HomeFinish.DataAccess.Migrations
                     Rating = table.Column<int>(type: "int", nullable: true),
                     Discount = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
                     Quantity = table.Column<int>(type: "int", nullable: false, defaultValue: 1)
+========
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Color = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Rating = table.Column<int>(type: "int", nullable: false),
+                    Stock = table.Column<int>(type: "int", nullable: false),
+                    DeliveryTime = table.Column<int>(type: "int", nullable: false),
+                    SubCategoryId = table.Column<int>(type: "int", nullable: false),
+                    StoreId = table.Column<int>(type: "int", nullable: false)
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Products", x => x.ProductId);
+                    table.ForeignKey(
+                        name: "FK_Products_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
+                        principalColumn: "StoreId",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Products_SubCategories_SubCategoryId",
                         column: x => x.SubCategoryId,
@@ -353,12 +382,17 @@ namespace HomeFinish.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                 name: "CartItems",
+========
+                name: "CartItem",
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                 columns: table => new
                 {
                     CartItemId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CartId = table.Column<int>(type: "int", nullable: false),
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                     ProductId = table.Column<int>(type: "int", nullable: false),
                     Quantity = table.Column<int>(type: "int", nullable: false),
                     UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
@@ -369,12 +403,27 @@ namespace HomeFinish.DataAccess.Migrations
                     table.PrimaryKey("PK_CartItems", x => x.CartItemId);
                     table.ForeignKey(
                         name: "FK_CartItems_Carts_CartId",
+========
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ProductId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CartItem", x => x.CartItemId);
+                    table.ForeignKey(
+                        name: "FK_CartItem_Carts_CartId",
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                         column: x => x.CartId,
                         principalTable: "Carts",
                         principalColumn: "CartId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                         name: "FK_CartItems_Products_ProductId",
+========
+                        name: "FK_CartItem_Products_ProductId",
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "ProductId",
@@ -512,6 +561,7 @@ namespace HomeFinish.DataAccess.Migrations
                         principalColumn: "StoreId");
                 });
 
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
             migrationBuilder.CreateTable(
                 name: "StoreProducts",
                 columns: table => new
@@ -578,6 +628,8 @@ namespace HomeFinish.DataAccess.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+========
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
                 table: "AspNetRoleClaims",
@@ -623,8 +675,13 @@ namespace HomeFinish.DataAccess.Migrations
                 column: "CartId");
 
             migrationBuilder.CreateIndex(
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                 name: "IX_CartItems_ProductId",
                 table: "CartItems",
+========
+                name: "IX_CartItem_ProductId",
+                table: "CartItem",
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                 column: "ProductId");
 
             migrationBuilder.CreateIndex(
@@ -661,6 +718,11 @@ namespace HomeFinish.DataAccess.Migrations
                 name: "IX_ProductImages_ProductId",
                 table: "ProductImages",
                 column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Products_StoreId",
+                table: "Products",
+                column: "StoreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_SubCategoryId",
@@ -703,6 +765,7 @@ namespace HomeFinish.DataAccess.Migrations
                 column: "StoreId");
 
             migrationBuilder.CreateIndex(
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                 name: "IX_StoreProductImages_StoreProductId",
                 table: "StoreProductImages",
                 column: "StoreProductId");
@@ -733,6 +796,8 @@ namespace HomeFinish.DataAccess.Migrations
                 column: "SellerId");
 
             migrationBuilder.CreateIndex(
+========
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
                 name: "IX_SubCategories_CategoryId",
                 table: "SubCategories",
                 column: "CategoryId");
@@ -793,10 +858,14 @@ namespace HomeFinish.DataAccess.Migrations
                 name: "Packages");
 
             migrationBuilder.DropTable(
+<<<<<<<< HEAD:ClassLibrary2/Migrations/20251227185213_updateStore.cs
                 name: "StoreProducts");
+========
+                name: "Products");
+>>>>>>>> 27251de61664f0412a8f486dad6f44f69593f782:ClassLibrary2/Migrations/20251229003807_updateInProduct.cs
 
             migrationBuilder.DropTable(
-                name: "Products");
+                name: "AspNetUsers");
 
             migrationBuilder.DropTable(
                 name: "Stores");
