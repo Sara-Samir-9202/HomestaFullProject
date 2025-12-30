@@ -14,47 +14,28 @@ namespace HomeFinish.Application.Store.Handlers
             _storeRepository = storeRepository;
         }
 
-        /*   public async Task<List<StoreListDto>> Handle(SearchStoresQuery request, CancellationToken cancellationToken)
-           {
-               var stores = await _storeRepository.GetAllAsync();
-
-               var filteredStores = stores
-                   .Where(s => s.Name.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                              s.Phone.Contains(request.SearchTerm))
-                   .ToList();
-
-               return filteredStores.Select(s => new StoreListDto
-               {
-                   StoreId = s.StoreId,
-                   Name = s.Name,
-                   Phone = s.Phone
-               }).ToList();
-           }*/
-
-
         public async Task<List<StoreListDto>> Handle(SearchStoresQuery request, CancellationToken cancellationToken)
         {
-            // جلب كل المتاجر
             var stores = await _storeRepository.GetAllAsync();
 
-            // فلترة المتاجر مع التعامل مع أي قيم null
-            var filteredStores = stores
-                .Where(s => s != null &&
-                            ((s.Name?.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                             (s.Phone?.Contains(request.SearchTerm) ?? false)))
-                .ToList();
+            if (!string.IsNullOrEmpty(request.SearchTerm))
+            {
+                stores = stores.Where(s =>
+                    s.Name.Contains(request.SearchTerm) ||
+                    s.Phone.Contains(request.SearchTerm) ||
+                    (s.Address != null && s.Address.Contains(request.SearchTerm))
+                ).ToList();
+            }
 
-            // تحويل المتاجر إلى DTO مع التعامل مع null
-            return filteredStores
-                .Select(s => new StoreListDto
-                {
-                    StoreId = s.StoreId,
-                    Name = s.Name ?? string.Empty,
-                    Phone = s.Phone ?? string.Empty
-                })
-                .ToList();
+            return stores.Select(s => new StoreListDto
+            {
+                StoreId = s.StoreId,
+                Name = s.Name,
+                Phone = s.Phone,
+                Email = s.Email,
+                Address = s.Address,
+                WorkingHours = s.WorkingHours
+            }).ToList();
         }
-
     }
 }
-

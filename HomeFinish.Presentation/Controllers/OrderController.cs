@@ -55,7 +55,7 @@ namespace HomeFinish.Presentation.Controllers
             return Ok(response);
         }
         [HttpPut("status")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Seller")]
         public async Task<IActionResult> ChangeStatus(UpdateOrderSatusCommand command)
         {
             var result = await _mediator.Send(command);

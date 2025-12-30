@@ -57,7 +57,7 @@ namespace HomeFinish.DataAccess
 
             builder.Entity<Product>()
     .HasOne(p => p.Store)
-    .WithMany(s => s.Product)  // make sure you add a Products collection in Store
+    .WithMany(s => s.Products)  // make sure you add a Products collection in Store
     .HasForeignKey(p => p.StoreId)
     .OnDelete(DeleteBehavior.Cascade);
 

@@ -14,39 +14,65 @@ namespace HomeFinish.Infrastructure.Repositories
             _context = context;
         }
 
-        // جلب عربة المستخدم مع العناصر
+        // جلب عربة المستخدم مع العناصر والصور
         public async Task<Cart?> GetCartByUserIdAsync(string userId)
         {
             return await _context.Carts
                 .Include(c => c.CartItems)
-                .ThenInclude(c => c.Product)
-                .FirstOrDefaultAsync(c => c.UserId == userId);
+                    .ThenInclude(ci => ci.Product)
+                        .ThenInclude(p => p.ProductImage)
+                .FirstOrDefaultAsync(c => c.UserId == userId && !c.IsCheckedOut);
         }
 
-        // التحقق من وجود عربة
+        // جلب عربة المستخدم مع كل التفاصيل
+        public async Task<Cart?> GetCartWithItemsAsync(string userId)
+        {
+            return await _context.Carts
+                .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Product)
+                        .ThenInclude(p => p.ProductImage)
+                .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Product)
+                        .ThenInclude(p => p.SubCategory)
+                .FirstOrDefaultAsync(c => c.UserId == userId && !c.IsCheckedOut);
+        }
+
+        // التحقق من وجود عربة نشطة
         public async Task<bool> CartExistsAsync(string userId)
         {
-            return await _context.Carts.AnyAsync(c => c.UserId == userId);
+            return await _context.Carts
+                .AnyAsync(c => c.UserId == userId && !c.IsCheckedOut);
         }
 
-        // إنشاء عربة جديدة
-       /* public async Task CreateCartAsync(Cart cart)
-        {
-            await _context.Carts.AddAsync(cart);
-        }*/
-
+        // إنشاء عربة جديدة للمستخدم
         public async Task CreateCartAsync(string userId)
         {
             var cart = new Cart
             {
-                UserId = userId
+                UserId = userId,
+                CreatedAt = DateTime.UtcNow,
+                IsCheckedOut = false
             };
 
             await _context.Carts.AddAsync(cart);
+            await _context.SaveChangesAsync();
         }
 
+        // تنظيف العربة (حذف جميع العناصر)
+        public async Task ClearCartAsync(string userId)
+        {
+            var cart = await _context.Carts
+                .Include(c => c.CartItems)
+                .FirstOrDefaultAsync(c => c.UserId == userId && !c.IsCheckedOut);
 
-        // حذف العربة بالكامل مع العناصر
+            if (cart != null && cart.CartItems.Any())
+            {
+                _context.CartItem.RemoveRange(cart.CartItems);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        // حذف العربة بالكامل
         public async Task<bool> DeleteCartAsync(int cartId, string userId)
         {
             var cart = await _context.Carts
@@ -57,54 +83,44 @@ namespace HomeFinish.Infrastructure.Repositories
 
             _context.CartItem.RemoveRange(cart.CartItems);
             _context.Carts.Remove(cart);
+            await _context.SaveChangesAsync();
             return true;
         }
 
-        // تنظيف العربة (مسح كل العناصر)
-        public async Task ClearCartAsync(string userId)
+        // جلب عدد العناصر في العربة
+        public async Task<int> GetCartItemsCountAsync(int cartId)
         {
-            var cart = await _context.Carts
-                .Include(c => c.CartItems)
-                .FirstOrDefaultAsync(c => c.UserId == userId);
-
-            if (cart != null && cart.CartItems.Any())
-                _context.CartItem.RemoveRange(cart.CartItems);
+            return await _context.CartItem
+                .Where(ci => ci.CartId == cartId)
+                .SumAsync(ci => ci.Quantity);
         }
 
-        // جلب كل العربات
-        public async Task<IEnumerable<Cart>> GetAllAsync()
+        // جلب العربة النشطة للمستخدم
+        public async Task<Cart?> GetActiveCartByUserIdAsync(string userId)
         {
             return await _context.Carts
                 .Include(c => c.CartItems)
                     .ThenInclude(ci => ci.Product)
-                .ToListAsync();
+                        .ThenInclude(p => p.ProductImage)
+                .FirstOrDefaultAsync(c => c.UserId == userId && !c.IsCheckedOut);
         }
 
-        // جلب عربة معينة بالـ ID
-        public async Task<Cart?> GetByIdAsync(int id)
+        // إضافة عربة جديدة
+        public async Task AddAsync(Cart cart)
         {
-            return await _context.Carts
-                .Include(c => c.CartItems)
-                    .ThenInclude(ci => ci.Product)
-                .FirstOrDefaultAsync(c => c.CartId == id);
-        }
-
-        // إضافة عربة جديدة (عام)
-        public async Task AddAsync(Cart entity)
-        {
-            await _context.Carts.AddAsync(entity);
+            await _context.Carts.AddAsync(cart);
         }
 
         // تحديث العربة
-        public void Update(Cart entity)
+        public void Update(Cart cart)
         {
-            _context.Carts.Update(entity);
+            _context.Carts.Update(cart);
         }
 
         // حذف العربة
-        public void Delete(Cart entity)
+        public void Delete(Cart cart)
         {
-            _context.Carts.Remove(entity);
+            _context.Carts.Remove(cart);
         }
 
         // حفظ التغييرات
@@ -113,41 +129,30 @@ namespace HomeFinish.Infrastructure.Repositories
             await _context.SaveChangesAsync();
         }
 
-        // جلب عربة المستخدم (نفس GetCartByUserIdAsync)
-        public async Task<Cart?> GetUserCart(string userId)
+        // جلب عربة المستخدم (wrapper method)
+        public async Task GetUserCart(string userId)
         {
-            return await GetCartByUserIdAsync(userId);
+            await GetCartByUserIdAsync(userId);
         }
 
-        // تنظيف العربة (نفس ClearCartAsync)
-        public async Task ClearCart(string userId)
+        // جلب جميع العربات (للـ Admin)
+        public async Task<IEnumerable<Cart>> GetAllAsync()
         {
-            await ClearCartAsync(userId);
+            return await _context.Carts
+                .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Product)
+                .Include(c => c.User)
+                .ToListAsync();
         }
 
-        public Task<Cart?> GetCartWithItemsAsync(string userId)
+        // جلب عربة بالـ ID
+        public async Task<Cart?> GetByIdAsync(int id)
         {
-            throw new NotImplementedException();
-        }
-
-        public Task ClearCartAsync(int cartId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<int> GetCartItemsCountAsync(int cartId)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task ICartRepository.GetUserCart(string userId)
-        {
-            return GetUserCart(userId);
-        }
-
-        public Task<Cart?> GetActiveCartByUserIdAsync(string userId)
-        {
-            throw new NotImplementedException();
+            return await _context.Carts
+                .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Product)
+                        .ThenInclude(p => p.ProductImage)
+                .FirstOrDefaultAsync(c => c.CartId == id);
         }
     }
 }
