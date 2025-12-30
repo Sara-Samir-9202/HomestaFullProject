@@ -108,7 +108,7 @@ app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "HomeFinish API v1");
-   //c.RoutePrefix = string.Empty; // يخلي Swagger هو الصفحة الرئيسية
+    c.RoutePrefix = string.Empty; // يخلي Swagger هو الصفحة الرئيسية
 });
 
 

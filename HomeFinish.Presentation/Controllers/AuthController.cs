@@ -66,7 +66,7 @@ namespace HomeFinish.Presentation.Controllers
             _userManager = userManager;
             _roleManager = roleManager;
             _resetPasswordCode = resetPasswordCode;
-            _signInManager= signInManager;
+            _signInManager = signInManager;
         }
 
         [HttpPost("login")]
@@ -181,9 +181,9 @@ namespace HomeFinish.Presentation.Controllers
                 UserName = dto.Email.Split('@')[0],
                 EmailConfirmed = false
             };
-            
 
-            
+
+
             var result = await _userManager.CreateAsync(newUser, dto.Password);
 
             if (!result.Succeeded)
@@ -217,8 +217,10 @@ namespace HomeFinish.Presentation.Controllers
             //var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
 
             // إرسال الإيميل
-            var userRole = dto.Roles.Select(r => r.roleName.ToLower().ToString() == "user").ToString();
-            if (userRole == "user")
+            // إرسال الإيميل
+            var isUserRole = dto.Roles.Any(r => r.isSelected && r.roleName.ToLower() == "user");
+
+            if (isUserRole)
             {
                 await _emailSender.SendEmailAsync(
                     newUser.Email!,
@@ -226,41 +228,42 @@ namespace HomeFinish.Presentation.Controllers
                     $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>."
                 );
             }
-            else {
-                var sellerOrAdminRoleCallbackUrl = Url.Action(
-                     "ResendEmailConfirmation",
-                     "Auth",
-                     new { userId = user.Id, code = code, email= user.Email }, // Params
-                Request.Scheme);    // http/https
-
-                
-                    
+            else
+            {
                 var admins = (await _userManager.GetUsersInRoleAsync("Admin"));
-                foreach(var admin in admins)
+
+                if (admins.Any())
                 {
+                    var sellerOrAdminRoleCallbackUrl = Url.Action(
+                        "ResendEmailConfirmation",
+                        "Auth",
+                        new { userId = user.Id, code = code, email = user.Email },
+                        Request.Scheme);
 
-                var adminEmail = admin?.Email;
-                    await _emailSender.SendEmailAsync(
-                     adminEmail,
-                    $"Confirm this {dto.Roles.FirstOrDefault(r => r.isSelected).roleName}",
-                        $@"
-                        <p><strong>Name:</strong> {dto.FirstName} {dto.LastName}</p>
-                        <br />
-                        <p><strong>Email:</strong> {dto.Email}</p>
-                        <br />
-                        <a href='{sellerOrAdminRoleCallbackUrl}'>
-                        <br />
-                        Press here to let him login if it is not fake
-                        </a>
-    "
-     );
-
+                    foreach (var admin in admins)
+                    {
+                        await _emailSender.SendEmailAsync(
+                            admin.Email!,
+                            $"New Registration: {dto.Roles.FirstOrDefault(r => r.isSelected)?.roleName}",
+                            $@"<p><strong>Name:</strong> {dto.FirstName} {dto.LastName}</p>
+                               <p><strong>Email:</strong> {dto.Email}</p>
+                               <a href='{sellerOrAdminRoleCallbackUrl}'>Click here to approve this user</a>"
+                        );
+                    }
                 }
-
+                else
+                {
+                    // Fallback: If no admins exist, send the confirmation directly to the user
+                    await _emailSender.SendEmailAsync(
+                        newUser.Email!,
+                        "Confirm Your Email",
+                        $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>."
+                    );
+                }
             }
 
 
-                return Ok(new { message = "User created successfully" });
+            return Ok(new { message = "User created successfully" });
         }
 
         [HttpPost("logout")]
@@ -303,17 +306,17 @@ namespace HomeFinish.Presentation.Controllers
 
             if (userId == null || code == null)
             {
-                return BadRequest( "Invalid Email" );
+                return BadRequest("Invalid Email");
             }
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
             {
-                return BadRequest( "No user With this ID" );
+                return BadRequest("No user With this ID");
             }
 
             //code =Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-                    
+
             var result = await _userManager.ConfirmEmailAsync(user, code);
 
             var processResult = new ProcessResult();
@@ -340,8 +343,8 @@ namespace HomeFinish.Presentation.Controllers
                     Message = "User not found or email not confirmed."
                 });
             }
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var code = _GenerateCode.GenerateRandomCode();
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var code = _GenerateCode.GenerateRandomCode();
 
             var reset = new ResetPasswordCode
             {
@@ -351,7 +354,7 @@ namespace HomeFinish.Presentation.Controllers
                 ExpiryDate = DateTime.UtcNow.AddMinutes(10),
                 IsUsed = false
             };
-           await _resetPasswordCode.AddAsync(reset);
+            await _resetPasswordCode.AddAsync(reset);
             await _emailSender.SendEmailAsync(
        dto.Email,
        "Reset Password",

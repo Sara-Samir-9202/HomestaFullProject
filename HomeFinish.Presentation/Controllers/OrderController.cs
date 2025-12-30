@@ -2,6 +2,7 @@
 using HomeFinish.Application.Order.Queries;
 using HomeFinish.Domain.Entities;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,7 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
-        //[Authorize]
+        [Authorize]
         [HttpGet("UserOrders")]
         public async Task<IActionResult> GetUserOrders(string userId)
         {
@@ -27,7 +28,7 @@ namespace HomeFinish.Presentation.Controllers
             var response = await _mediator.Send(new GetUserOrdersQuery(userId));
             return Ok(response);
         }
-        //[Authorize]
+        [Authorize]
         [HttpGet("OrderDetails")]
         public async Task<IActionResult> GetOrderDetails(int orderId, string userId)
         {
