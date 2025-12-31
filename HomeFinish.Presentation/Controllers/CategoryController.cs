@@ -45,7 +45,7 @@ namespace Project.Api.Controllers.Category
             return Ok(result);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Seller")]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Add([FromForm] CategoryCreateFormDto dto)
@@ -71,7 +71,7 @@ namespace Project.Api.Controllers.Category
             return Ok(result); // هنا result.ImagePath هيكون مسار الصورة
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Seller")]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> Update(int id, [FromForm] CategoryUpdateFormDto dto)
@@ -100,7 +100,8 @@ namespace Project.Api.Controllers.Category
 
             return Ok(result);
         }
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Seller")]
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
