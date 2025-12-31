@@ -21,7 +21,7 @@ namespace HomeFinish.DataAccess
         public DbSet<StoreLocation> StoreLocations => Set<StoreLocation>();
         //public DbSet<StoreProduct> StoreProducts => Set<StoreProduct>();
         public DbSet<Cart> Carts => Set<Cart>();
-        public DbSet<CartItem> CartItems => Set<CartItem>();
+        public DbSet<CartItem> CartItem => Set<CartItem>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<Package> Packages => Set<Package>();
@@ -33,21 +33,14 @@ namespace HomeFinish.DataAccess
 
         //public DbSet<StoreProductImage> StoreProductImages => Set<StoreProductImage>();
 
-            // --- Relationships ---
-
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
             // CartItem → Product
             builder.Entity<CartItem>()
                 .HasOne(ci => ci.Product)
                 .WithMany(p => p.CartItems)
                 .HasForeignKey(ci => ci.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            // Cart → CartItems
-            builder.Entity<Cart>()
-                .HasMany(c => c.CartItems)
-                .WithOne(ci => ci.Cart)
-                .HasForeignKey(ci => ci.CartId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             // OrderItem → Product
             builder.Entity<OrderItem>()
@@ -61,10 +54,11 @@ namespace HomeFinish.DataAccess
                 .HasMany(o => o.OrderItems)
                 .WithOne(oi => oi.Order)
                 .HasForeignKey(oi => oi.OrderId);
+            base.OnModelCreating(builder);
 
             builder.Entity<Product>()
     .HasOne(p => p.Store)
-    .WithMany(s => s.Product)  // make sure you add a Products collection in Store
+    .WithMany(s => s.Products)  // make sure you add a Products collection in Store
     .HasForeignKey(p => p.StoreId)
     .OnDelete(DeleteBehavior.Cascade);
 
@@ -123,10 +117,7 @@ namespace HomeFinish.DataAccess
 
             builder.ApplyConfigurationsFromAssembly(this.GetType().Assembly);
 
-            // Seed data if needed
             SeedData(builder);
-
-            base.OnModelCreating(builder);
         }
 
         private static void SeedData(ModelBuilder builder)

@@ -10,11 +10,11 @@ namespace HomeFinish.Application.Cart.Queries
 {
     public class GetCartItemsQuery : IRequest<List<CartItemDto>>
     {
-        public string UserId { get; set; } = null!;
+        public string UserId { get; set; } 
 
-        public GetCartItemsQuery()
+       /* public GetCartItemsQuery()
         {
-        }
+        }*/
 
         public GetCartItemsQuery(string userId)
         {

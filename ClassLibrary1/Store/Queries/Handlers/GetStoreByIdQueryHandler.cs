@@ -1,4 +1,4 @@
-﻿using HomeFinish.Application.Store.DTOs;
+﻿/*using HomeFinish.Application.Store.DTOs;
 using HomeFinish.Application.Store.Queries;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
@@ -58,8 +58,8 @@ namespace HomeFinish.Application.Store.Handlers
                 StoreId = store.StoreId,
                 Name = store.Name,
                 Phone = store.Phone,
-                //TotalProducts = store.StoreProducts?.Count ?? 0,
-                TotalLocations = store.StoreLocations?.Count ?? 0
+               // TotalProducts = store.Pr?.Count ?? 0,
+               // TotalLocations = store.StoreLocations?.Count ?? 0
             };
         }
     }

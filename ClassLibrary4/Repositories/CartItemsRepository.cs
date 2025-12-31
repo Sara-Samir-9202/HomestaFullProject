@@ -17,7 +17,7 @@ namespace HomeFinish.Infrastructure.Repositories
         // جلب عنصر العربة بالـ ID مع كل التفاصيل
         public async Task<CartItem?> GetCartItemByIdAsync(int cartItemId)
         {
-            return await _context.CartItems
+            return await _context.CartItem
                 .Include(ci => ci.Product)
                     .ThenInclude(p => p.ProductImage)
                 .Include(ci => ci.Product)
@@ -28,7 +28,7 @@ namespace HomeFinish.Infrastructure.Repositories
         // جلب عنصر العربة بواسطة المنتج والعربة
         public async Task<CartItem?> GetCartItemByProductAsync(int cartId, int productId)
         {
-            return await _context.CartItems
+            return await _context.CartItem
                 .Include(ci => ci.Product)
                     .ThenInclude(p => p.ProductImage)
                 .FirstOrDefaultAsync(ci => ci.CartId == cartId && ci.ProductId == productId);
@@ -37,7 +37,7 @@ namespace HomeFinish.Infrastructure.Repositories
         // جلب جميع عناصر العربة لعربة معينة
         public async Task<List<CartItem>> GetCartItemsByCartIdAsync(int cartId)
         {
-            return await _context.CartItems
+            return await _context.CartItem
                 .Include(ci => ci.Product)
                     .ThenInclude(p => p.ProductImage)
                 .Include(ci => ci.Product)
@@ -50,24 +50,24 @@ namespace HomeFinish.Infrastructure.Repositories
         // إضافة عنصر جديد للعربة
         public async Task AddAsync(CartItem item)
         {
-            await _context.CartItems.AddAsync(item);
+            await _context.CartItem.AddAsync(item);
             await _context.SaveChangesAsync();
         }
 
         // تحديث عنصر في العربة
         public async Task UpdateAsync(CartItem item)
         {
-            _context.CartItems.Update(item);
+            _context.CartItem.Update(item);
             await _context.SaveChangesAsync();
         }
 
         // حذف عنصر من العربة
         public async Task<bool> RemoveAsync(int cartItemId)
         {
-            var cartItem = await _context.CartItems.FindAsync(cartItemId);
+            var cartItem = await _context.CartItem.FindAsync(cartItemId);
             if (cartItem == null) return false;
 
-            _context.CartItems.Remove(cartItem);
+            _context.CartItem.Remove(cartItem);
             await _context.SaveChangesAsync();
             return true;
         }
@@ -81,13 +81,13 @@ namespace HomeFinish.Infrastructure.Repositories
         // حذف عنصر بواسطة الكائن
         public void Remove(CartItem item)
         {
-            _context.CartItems.Remove(item);
+            _context.CartItem.Remove(item);
         }
 
         // جلب عدد العناصر في عربة معينة
         public async Task<int> GetCartItemsCountAsync(int cartId)
         {
-            return await _context.CartItems
+            return await _context.CartItem
                 .Where(ci => ci.CartId == cartId)
                 .CountAsync();
         }
@@ -95,7 +95,7 @@ namespace HomeFinish.Infrastructure.Repositories
         // التحقق من وجود منتج في العربة
         public async Task<bool> ProductExistsInCartAsync(int cartId, int productId)
         {
-            return await _context.CartItems
+            return await _context.CartItem
                 .AnyAsync(ci => ci.CartId == cartId && ci.ProductId == productId);
         }
     }

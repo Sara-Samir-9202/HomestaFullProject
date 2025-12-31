@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace HomeFinish.Domain.Entities
@@ -27,6 +28,7 @@ namespace HomeFinish.Domain.Entities
         public bool HasSms { get; set; }
 
         public bool IsActive { get; set; }
+
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
@@ -34,5 +36,9 @@ namespace HomeFinish.Domain.Entities
         [Required]
         public string SellerId { get; set; } = null!;
         public User Seller { get; set; } = null!;
+
+        // ✅ Products (One Store -> Many Products)
+        public ICollection<Product> Products { get; set; } = new List<Product>();
+        public ICollection<StoreLocation> StoreLocations { get; set; } = new List<StoreLocation>();
     }
 }
