@@ -22,6 +22,28 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
+        
+        //  All Orders (All Stores)
+        [HttpGet("all")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetAllOrders()
+        {
+            var orders = await _mediator.Send(new GetAllOrdersQuery());
+            return Ok(orders);
+        }
+
+        //Orders of specific Store
+        [HttpGet("by-store/{storeId}")]
+        [Authorize(Roles = "Seller")]
+        public async Task<IActionResult> GetOrdersByStore(int storeId)
+        {
+            var orders = await _mediator.Send(
+                new GetOrdersByStoreIdQuery(storeId)
+            );
+
+            return Ok(orders);
+        }
+
         [HttpGet("UserOrders")]
         public async Task<IActionResult> GetUserOrders()
         {

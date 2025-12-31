@@ -38,6 +38,24 @@ namespace HomeFinish.Infrastructure.Repositories
                 .FirstOrDefaultAsync(o => o.OrderId == id);
         }
         
+        public async Task<List<Order>> GetOrdersByStoreIdAsync(int storeId)
+        {
+            return await _context.Orders
+                   .Include(o => o.OrderItems)
+                   .ThenInclude(oi => oi.Product)
+                   .ThenInclude(p => p.Store)
+                   .Where(o => o.OrderItems
+                       .Any(oi => oi.Product.StoreId == storeId))
+                      .ToListAsync();
+        }
+        public async Task<List<Order>> GetAllOrdersAsync()
+        {
+            return await _context.Orders
+                   .Include(o => o.OrderItems)
+                   .ThenInclude(oi => oi.Product)
+                   .ThenInclude(p => p.Store)
+                   .ToListAsync();
+        }
 
 
 
