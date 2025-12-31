@@ -67,7 +67,7 @@ namespace HomeFinish.Infrastructure.Repositories
 
             if (cart != null && cart.CartItems.Any())
             {
-                _context.CartItems.RemoveRange(cart.CartItems);
+                _context.CartItem.RemoveRange(cart.CartItems);
                 await _context.SaveChangesAsync();
             }
         }
@@ -81,7 +81,7 @@ namespace HomeFinish.Infrastructure.Repositories
 
             if (cart == null) return false;
 
-            _context.CartItems.RemoveRange(cart.CartItems);
+            _context.CartItem.RemoveRange(cart.CartItems);
             _context.Carts.Remove(cart);
             await _context.SaveChangesAsync();
             return true;
@@ -90,7 +90,7 @@ namespace HomeFinish.Infrastructure.Repositories
         // جلب عدد العناصر في العربة
         public async Task<int> GetCartItemsCountAsync(int cartId)
         {
-            return await _context.CartItems
+            return await _context.CartItem
                 .Where(ci => ci.CartId == cartId)
                 .SumAsync(ci => ci.Quantity);
         }

@@ -27,7 +27,6 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
             var cart = await _cartRepository.GetCartWithItemsAsync(request.UserId);
             var cartProductIds = cart?.CartItems.Select(ci => ci.ProductId).ToList() ?? new List<int>();
 
-            
             var products = await _productRepository.GetAllAsync();
 
             var suggested = products
@@ -39,17 +38,23 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                 {
                     ProductId = p.ProductId,
                     Name = p.Name,
-                    ImageUrl = p.ProductImage?.FirstOrDefault()?.ImageUrl,
+                    ImageUrl = p.ProductImage.FirstOrDefault()?.ImageUrl,
                     Price = p.Price,
-                    DiscountPrice = p.Discount.HasValue ? p.Price - (p.Price * p.Discount.Value / 100) : null,
-                    Rating = p.Rating ?? 0,
+
+                    // ✅ Discount = int
+                    DiscountPrice = p.Discount > 0
+                        ? p.Price - (p.Price * p.Discount / 100)
+                        : (decimal?)null,
+
+                    Rating = p.Rating, // ✅ int
                     CategoryName = p.SubCategory?.Name ?? "Uncategorized",
-                    IsOnSale = p.Discount.HasValue && p.Discount > 0
+                    IsOnSale = p.Discount > 0
                 })
                 .ToList();
 
             return suggested;
         }
-    }
 
+
+    }
 }

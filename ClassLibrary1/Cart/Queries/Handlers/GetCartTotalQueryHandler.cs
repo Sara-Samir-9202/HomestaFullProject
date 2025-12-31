@@ -23,18 +23,21 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
             if (cart == null) return 0;
 
             decimal total = 0;
+
             foreach (var item in cart.CartItems)
             {
                 var finalPrice = item.UnitPrice;
-                if (item.Product?.Discount.HasValue == true)
+
+                if (item.Product != null && item.Product.Discount > 0)
                 {
-                    finalPrice -= (finalPrice * item.Product.Discount.Value / 100);
+                    finalPrice -= finalPrice * item.Product.Discount / 100;
                 }
+
                 total += finalPrice * item.Quantity;
             }
 
             return total;
         }
-    }
 
-}
+    }
+    }

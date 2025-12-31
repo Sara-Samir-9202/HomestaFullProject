@@ -2,6 +2,7 @@
 using HomeFinish.Application.StoreLocation.DTOs;
 using HomeFinish.Application.StoreLocation.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,6 +32,7 @@ namespace HomeFinish.Presentation.Controllers
             return Ok(result);
         }
         [HttpPost]
+        [Authorize(Roles = "Seller")]
         public async Task<IActionResult> Create(CreateStoreLocationDto dto)
         {
             if (!ModelState.IsValid)
@@ -41,6 +43,7 @@ namespace HomeFinish.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Seller")]
         public async Task<IActionResult> Update(int id, UpdateStoreLocationDto dto)
         {
             if (!ModelState.IsValid)
@@ -51,6 +54,7 @@ namespace HomeFinish.Presentation.Controllers
             return Ok("Update succeeded");
         }
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Seller")]
         public async Task<IActionResult> Delete(int id)
         {
             try

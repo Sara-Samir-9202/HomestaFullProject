@@ -79,7 +79,7 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("CartItems");
+                    b.ToTable("CartItem");
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Category", b =>
@@ -359,9 +359,6 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("StoreId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("StoreId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
@@ -375,8 +372,6 @@ namespace HomeFinish.DataAccess.Migrations
                     b.HasIndex("ProductId1");
 
                     b.HasIndex("StoreId");
-
-                    b.HasIndex("StoreId1");
 
                     b.HasIndex("UserId");
 
@@ -820,7 +815,7 @@ namespace HomeFinish.DataAccess.Migrations
                         .IsRequired();
 
                     b.HasOne("HomeFinish.Domain.Entities.Store", "Store")
-                        .WithMany("Product")
+                        .WithMany("Products")
                         .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -866,10 +861,6 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("HomeFinish.Domain.Entities.Store", null)
-                        .WithMany("Reviews")
-                        .HasForeignKey("StoreId1");
 
                     b.HasOne("HomeFinish.Domain.Entities.User", "User")
                         .WithMany()
@@ -1008,7 +999,7 @@ namespace HomeFinish.DataAccess.Migrations
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Store", b =>
                 {
-                    b.Navigation("Product");
+                    b.Navigation("Products");
 
                     b.Navigation("StoreLocations");
                 });

@@ -40,9 +40,9 @@ namespace HomeFinish.Domain.Entities
             {
                 var price = UnitPrice;
 
-                if (Product.Discount.HasValue && Product.Discount > 0)
+                if ( Product.Discount > 0)
                 {
-                    price -= price * Product.Discount.Value / 100;
+                    price -= price * Product.Discount / 100;
                 }
 
                 return price * Quantity;
