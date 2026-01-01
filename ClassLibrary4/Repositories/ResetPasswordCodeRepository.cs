@@ -39,5 +39,17 @@ namespace HomeFinish.Infrastructure.Repositories
             _context.ResetPasswordCodes.Update(resetPasswordCode);
             await _context.SaveChangesAsync();
         }
+        public async Task InvalidatePreviousCodesAsync(string email)
+        {
+            var codes = await _context.ResetPasswordCodes
+                .Where(x => x.Email == email && !x.IsUsed)
+                .ToListAsync();
+
+            foreach (var code in codes)
+                code.IsUsed = true;
+
+            await _context.SaveChangesAsync();
+        }
+
     }
 }
