@@ -28,6 +28,8 @@ namespace HomeFinish.Application.Mapper
 
             //Product mapping
             CreateMap<Domain.Entities.Product, ProductDTO>()
+                .ForMember(dest => dest.ProductId,
+        opt => opt.MapFrom(src => src.ProductId))
                 .ForMember(d => d.Colors,
                     opt => opt.MapFrom(s =>
                         s.Colors.Select(c => c.Color).ToList()
