@@ -1,4 +1,6 @@
-﻿namespace HomeFinish.Application.Store.DTOs
+﻿using HomeFinish.Application.Product.DTOs;
+
+namespace HomeFinish.Application.Store.DTOs
 {
     public class StoreDetailsDto
     {
@@ -13,5 +15,6 @@
         public string? SellerId { get; set; }
         public string? SellerName { get; set; }
         public int TotalProducts { get; set; }
+        public List<ProductDTO>? Products { get; set; }
     }
 }

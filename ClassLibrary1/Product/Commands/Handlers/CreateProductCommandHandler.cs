@@ -28,7 +28,7 @@ namespace HomeFinish.Application.Product.Commands.Handlers
                 var productMapper = _mapper.Map<Domain.Entities.Product>(request.productDTO);
                 await _productRepository.AddAsync(productMapper);
                 await _productRepository.SaveAsync();
-                foreach (var color in request.productDTO.Colors)
+                foreach (var color in request.productDTO.Colors.Distinct())
                 {
                     productMapper.Colors.Add(new ColorProduct
                     {

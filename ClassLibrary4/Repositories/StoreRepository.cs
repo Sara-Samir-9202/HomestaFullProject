@@ -24,12 +24,23 @@ namespace HomeFinish.Infrastructure.Repositories
             return store;
         }
 
+        // ===============================
+        // جلب المتجر مع كل المنتجات، الألوان والصور
+        // ===============================
         public async Task<Store> GetStoreWithProducts(int id)
         {
-            return await _context.Stores
+            var store = await _context.Stores
                 .Include(s => s.Seller)
-               // .Include(s => s.StoreProducts)
+                .Include(s => s.Products)               // جلب المنتجات
+                    .ThenInclude(p => p.Colors)        // جلب ألوان كل منتج
+                .Include(s => s.Products)
+                    .ThenInclude(p => p.ProductImage)  // جلب صور كل منتج
                 .FirstOrDefaultAsync(s => s.StoreId == id);
+
+            if (store == null)
+                throw new Exception("المتجر غير موجود");
+
+            return store;
         }
 
         public async Task<IEnumerable<Store>> GetStoresBySellerId(string sellerId)
