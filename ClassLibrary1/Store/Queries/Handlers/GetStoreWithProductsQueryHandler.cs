@@ -1,4 +1,5 @@
-﻿using HomeFinish.Application.Store.DTOs;
+﻿using HomeFinish.Application.Product.DTOs;
+using HomeFinish.Application.Store.DTOs;
 using HomeFinish.Application.Store.Queries;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
@@ -29,6 +30,7 @@ namespace HomeFinish.Application.Store.Handlers
                 //TotalProducts = store.StoreProducts?.Count ?? 0,
                 TotalLocations = store.StoreLocations?.Count ?? 0
             };
+        
         }
     }
 
