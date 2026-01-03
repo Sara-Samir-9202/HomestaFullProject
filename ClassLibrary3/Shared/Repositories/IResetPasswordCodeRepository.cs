@@ -13,5 +13,7 @@ namespace HomeFinish.Domain.Shared.Repositories
         Task<ResetPasswordCode?> GetValidCodeAsync(string email, string code);
 
         Task MarkAsUsedAsync(ResetPasswordCode resetPasswordCode);
+        Task InvalidatePreviousCodesAsync(string email);
+
     }
 }

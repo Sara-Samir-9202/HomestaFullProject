@@ -6,6 +6,7 @@ using HomeFinish.Domain.Shared.Services;
 using HomeFinish.Infrastructure.Repositories;
 using HomeFinish.Presentation.ActionResponseHandler;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -66,13 +67,15 @@ namespace HomeFinish.Presentation.Controllers
             _userManager = userManager;
             _roleManager = roleManager;
             _resetPasswordCode = resetPasswordCode;
-            _signInManager= signInManager;
+            _signInManager = signInManager;
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
             var user = await _authRepository.GetByEmailAsync(dto.Email);
+            var roles = await _userManager.GetRolesAsync(user);
+
 
             if (user == null)
                 return Unauthorized(new { message = "Invalid email or password" });
@@ -102,16 +105,19 @@ namespace HomeFinish.Presentation.Controllers
             //}
 
             // ✅ Claims
-            var claims = new[]
+            var claims = new List<Claim>
             {
     new Claim(ClaimTypes.NameIdentifier, user.Id),
     new Claim(ClaimTypes.Email, user.Email!)
-};
 
+};
+            claims.AddRange(
+                roles.Select(role => new Claim(ClaimTypes.Role, role))
+            );
             // ✅ JWT
             var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!)
-            );
+    Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!)
+);
 
             var token = new JwtSecurityToken(
                 issuer: _configuration["Jwt:Issuer"],
@@ -124,11 +130,20 @@ namespace HomeFinish.Presentation.Controllers
                     key, SecurityAlgorithms.HmacSha256)
             );
 
+
             return Ok(new
             {
                 token = new JwtSecurityTokenHandler().WriteToken(token),
-                userId = user.Id
+                user = new
+                {
+                    id = user.Id,
+                    email = user.Email,
+                    firstName = user.FirstName,
+                    lastName = user.LastName,
+                    roles = roles   // 👈 دي المفتاح
+                }
             });
+
 
         }
         [HttpGet("register")]
@@ -181,9 +196,9 @@ namespace HomeFinish.Presentation.Controllers
                 UserName = dto.Email.Split('@')[0],
                 EmailConfirmed = false
             };
-            
 
-            
+
+
             var result = await _userManager.CreateAsync(newUser, dto.Password);
 
             if (!result.Succeeded)
@@ -217,8 +232,10 @@ namespace HomeFinish.Presentation.Controllers
             //var encodedUrl = HtmlEncoder.Default.Encode(callbackUrl);
 
             // إرسال الإيميل
-            var userRole = dto.Roles.Select(r => r.roleName.ToLower().ToString() == "user").ToString();
-            if (userRole == "user")
+            // إرسال الإيميل
+            var isUserRole = dto.Roles.Any(r => r.isSelected && r.roleName.ToLower() == "user");
+
+            if (isUserRole)
             {
                 await _emailSender.SendEmailAsync(
                     newUser.Email!,
@@ -226,41 +243,43 @@ namespace HomeFinish.Presentation.Controllers
                     $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>."
                 );
             }
-            else {
-                var sellerOrAdminRoleCallbackUrl = Url.Action(
-                     "ResendEmailConfirmation",
-                     "Auth",
-                     new { userId = user.Id, code = code, email= user.Email }, // Params
-                Request.Scheme);    // http/https
-
-                
-                    
+            else
+            {
                 var admins = (await _userManager.GetUsersInRoleAsync("Admin"));
-                foreach(var admin in admins)
+                var ConfirmedAdmins = admins.Where(a => a.EmailConfirmed).ToList();
+
+                if (ConfirmedAdmins.Any())
                 {
+                    var sellerOrAdminRoleCallbackUrl = Url.Action(
+                        "ResendEmailConfirmation",
+                        "Auth",
+                        new { userId = user.Id, code = code, email = user.Email },
+                        Request.Scheme);
 
-                var adminEmail = admin?.Email;
-                    await _emailSender.SendEmailAsync(
-                     adminEmail,
-                    $"Confirm this {dto.Roles.FirstOrDefault(r => r.isSelected).roleName}",
-                        $@"
-                        <p><strong>Name:</strong> {dto.FirstName} {dto.LastName}</p>
-                        <br />
-                        <p><strong>Email:</strong> {dto.Email}</p>
-                        <br />
-                        <a href='{sellerOrAdminRoleCallbackUrl}'>
-                        <br />
-                        Press here to let him login if it is not fake
-                        </a>
-    "
-     );
-
+                    foreach (var ConfirmedAdmin in ConfirmedAdmins)
+                    {
+                        await _emailSender.SendEmailAsync(
+                            ConfirmedAdmin.Email!,
+                            $"New Registration: {dto.Roles.FirstOrDefault(r => r.isSelected)?.roleName}",
+                            $@"<p><strong>Name:</strong> {dto.FirstName} {dto.LastName}</p>
+                               <p><strong>Email:</strong> {dto.Email}</p>
+                               <a href='{sellerOrAdminRoleCallbackUrl}'>Click here to approve this user</a>"
+                        );
+                    }
                 }
-
+                else
+                {
+                    // Fallback: If no admins exist, send the confirmation directly to the user
+                    await _emailSender.SendEmailAsync(
+                        newUser.Email!,
+                        "Confirm Your Email",
+                        $"Please confirm your account by <a href='{callbackUrl}'>clicking here</a>."
+                    );
+                }
             }
 
 
-                return Ok(new { message = "User created successfully" });
+            return Ok(new { message = "User created successfully" });
         }
 
         [HttpPost("logout")]
@@ -303,17 +322,17 @@ namespace HomeFinish.Presentation.Controllers
 
             if (userId == null || code == null)
             {
-                return BadRequest( "Invalid Email" );
+                return BadRequest("Invalid Email");
             }
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
             {
-                return BadRequest( "No user With this ID" );
+                return BadRequest("No user With this ID");
             }
 
             //code =Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
-                    
+
             var result = await _userManager.ConfirmEmailAsync(user, code);
 
             var processResult = new ProcessResult();
@@ -333,15 +352,10 @@ namespace HomeFinish.Presentation.Controllers
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null || !(await _userManager.IsEmailConfirmedAsync(user)))
-            {
-                return BadRequest(new ApiResponse<object>
-                {
-                    Success = false,
-                    Message = "User not found or email not confirmed."
-                });
-            }
-                var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                var code = _GenerateCode.GenerateRandomCode();
+                return BadRequest("User not found or email not confirmed");
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var code = _GenerateCode.GenerateRandomCode();
 
             var reset = new ResetPasswordCode
             {
@@ -351,34 +365,86 @@ namespace HomeFinish.Presentation.Controllers
                 ExpiryDate = DateTime.UtcNow.AddMinutes(10),
                 IsUsed = false
             };
-           await _resetPasswordCode.AddAsync(reset);
+
+            await _resetPasswordCode.AddAsync(reset);
+
             await _emailSender.SendEmailAsync(
-       dto.Email,
-       "Reset Password",
-       $"كود إعادة تعيين كلمة المرور: {code}"
-   );
-            return Ok(new ApiResponse<object>
-            {
-                Success = true,
-                Message = "Password reset code sent to your email."
-            });
+                dto.Email,
+                "Reset Password",
+                $"كود إعادة تعيين كلمة المرور: {code}"
+            );
 
-
-
-
+            return Ok("Code sent to email");
         }
+
+        [HttpPost("VerifyResetCode")]
+        public async Task<IActionResult> VerifyResetCode(VerifyResetCodeDto dto)
+        {
+            var record = await _resetPasswordCode
+                .GetValidCodeAsync(dto.Email, dto.Code);
+
+            if (record == null)
+                return BadRequest("Invalid or expired code");
+
+            return Ok(new
+            {
+                Message = "Code is valid"
+            });
+        }
+        [HttpPost("resend-reset-code")]
+        public async Task<IActionResult> ResendResetCode([FromBody] ResendResetCodeDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var user = await _userManager.FindByEmailAsync(dto.Email);
+
+            if (user == null || !await _userManager.IsEmailConfirmedAsync(user))
+                return BadRequest("User not found or email not confirmed");
+
+            // ❌ إلغاء أي كود قديم
+            await _resetPasswordCode.InvalidatePreviousCodesAsync(dto.Email);
+
+            // ✅ Generate new token + code
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var code = _GenerateCode.GenerateRandomCode();
+
+            var resetCode = new ResetPasswordCode
+            {
+                Email = dto.Email,
+                Code = code,
+                Token = token,
+                ExpiryDate = DateTime.UtcNow.AddMinutes(10),
+                IsUsed = false
+            };
+
+            await _resetPasswordCode.AddAsync(resetCode);
+
+            // 📧 Send email
+            await _emailSender.SendEmailAsync(
+                dto.Email,
+                "Reset Password Code",
+                $"كود إعادة تعيين كلمة المرور الجديد: <b>{code}</b>"
+            );
+
+            return Ok(new
+            {
+                Message = "Reset code resent successfully"
+            });
+        }
+
         [HttpPost("ResetPassword")]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
         {
             var record = await _resetPasswordCode
-        .GetValidCodeAsync(dto.Email, dto.Code);
+                .GetValidCodeAsync(dto.Email, dto.Code);
 
             if (record == null)
-                return BadRequest("the code is wrong or not valid");
+                return BadRequest("Invalid or expired code");
 
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user == null)
-                return BadRequest("The Email Address is wrong");
+                return BadRequest("User not found");
 
             var result = await _userManager.ResetPasswordAsync(
                 user,
@@ -391,8 +457,43 @@ namespace HomeFinish.Presentation.Controllers
 
             await _resetPasswordCode.MarkAsUsedAsync(record);
 
-            return Ok("The Password has been changed");
+            return Ok("Password changed successfully");
         }
+
+        [Authorize]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (userId == null)
+                return Unauthorized();
+
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null)
+                return Unauthorized();
+
+            var result = await _userManager.ChangePasswordAsync(
+                user,
+                dto.CurrentPassword,
+                dto.NewPassword
+            );
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(result.Errors.Select(e => e.Description));
+            }
+
+            return Ok(new
+            {
+                Message = "Password changed successfully"
+            });
+        }
+
 
     }
 }

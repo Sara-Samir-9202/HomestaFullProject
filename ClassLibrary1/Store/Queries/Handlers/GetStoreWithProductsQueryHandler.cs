@@ -6,7 +6,7 @@ using MediatR;
 
 namespace HomeFinish.Application.Store.Handlers
 {
-    public class GetStoreWithProductsQueryHandler : IRequestHandler<GetStoreWithProductsQuery, StoreDetailsDto?>
+    public class GetStoreWithProductsQueryHandler : IRequestHandler<GetStoreWithProductsQuery, StoreDetailsDto>
     {
         private readonly IStoreRepository _storeRepository;
 
@@ -15,24 +15,28 @@ namespace HomeFinish.Application.Store.Handlers
             _storeRepository = storeRepository;
         }
 
-        public async Task<StoreDetailsDto?> Handle(GetStoreWithProductsQuery request, CancellationToken cancellationToken)
+        public async Task<StoreDetailsDto> Handle(GetStoreWithProductsQuery request, CancellationToken cancellationToken)
         {
             var store = await _storeRepository.GetStoreWithProducts(request.StoreId);
 
             if (store == null)
-                return null;
+                throw new Exception("المتجر غير موجود");
 
             return new StoreDetailsDto
             {
                 StoreId = store.StoreId,
                 Name = store.Name,
                 Phone = store.Phone,
-                //TotalProducts = store.StoreProducts?.Count ?? 0,
-                TotalLocations = store.StoreLocations?.Count ?? 0
+                Email = store.Email,
+                Address = store.Address,
+                WorkingHours = store.WorkingHours,
+                HasWhatsapp = store.HasWhatsapp,
+                HasSms = store.HasSms,
+                SellerId = store.SellerId,
+                SellerName = store.Seller?.UserName,
+                //TotalProducts = store.StoreProducts?.Count ?? 0
             };
         
         }
     }
-
 }
-

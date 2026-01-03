@@ -5,13 +5,13 @@ namespace HomeFinish.Application.Store.Commands
 {
     public class CreateStoreCommand : IRequest<StoreDto>
     {
-        public string? Name { get; set; }
-        public string? Phone { get; set; }
+        public CreateStoreDto Dto { get; }
+        public string SellerId { get; }
 
-        public CreateStoreCommand(CreateStoreDto dto)
+        public CreateStoreCommand(CreateStoreDto dto, string sellerId)
         {
-            Name = dto.Name;
-            Phone = dto.Phone;
+            Dto = dto;
+            SellerId = sellerId;
         }
     }
 }

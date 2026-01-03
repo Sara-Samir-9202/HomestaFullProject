@@ -28,6 +28,8 @@ namespace HomeFinish.Application.Mapper
 
             //Product mapping
             CreateMap<Domain.Entities.Product, ProductDTO>()
+                .ForMember(dest => dest.ProductId,
+        opt => opt.MapFrom(src => src.ProductId))
                 .ForMember(d => d.Colors,
                     opt => opt.MapFrom(s =>
                         s.Colors.Select(c => c.Color).ToList()
@@ -38,6 +40,26 @@ namespace HomeFinish.Application.Mapper
                     opt => opt.MapFrom(s =>
                         s.Colors.Select(c => new ColorProduct { Color = c }).ToList()
                     ));
+
+
+            // Orders by store mapping
+            CreateMap<Domain.Entities.Order, OrderResponseDto>()
+           .ForMember(dest => dest.Items,
+               opt => opt.MapFrom(src => src.OrderItems));
+
+            CreateMap<OrderItem, OrderItemResponseDto>()
+                .ForMember(dest => dest.ProductId,
+                    opt => opt.MapFrom(src => src.ProductId))
+                .ForMember(dest => dest.ProductName,
+                    opt => opt.MapFrom(src => src.Product.Name))
+                .ForMember(dest => dest.Price,
+                    opt => opt.MapFrom(src => src.UnitPrice))
+                .ForMember(dest => dest.Quantity,
+                    opt => opt.MapFrom(src => src.Quantity))
+                .ForMember(dest => dest.StoreId,
+                    opt => opt.MapFrom(src => src.Product.StoreId))
+                .ForMember(dest => dest.StoreName,
+                    opt => opt.MapFrom(src => src.Product.Store.Name));
         }
     }
 }

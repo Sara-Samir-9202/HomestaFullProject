@@ -18,9 +18,6 @@ namespace HomeFinish.Application.Store.Handlers
         {
             var store = await _storeRepository.GetByIdAsync(request.StoreId);
 
-            if (store == null)
-                return null;
-
             return new StoreDetailsDto
             {
                 StoreId = store.StoreId,
@@ -61,8 +58,8 @@ namespace HomeFinish.Application.Store.Handlers
                 StoreId = store.StoreId,
                 Name = store.Name,
                 Phone = store.Phone,
-                //TotalProducts = store.StoreProducts?.Count ?? 0,
-                TotalLocations = store.StoreLocations?.Count ?? 0
+               // TotalProducts = store.Pr?.Count ?? 0,
+               // TotalLocations = store.StoreLocations?.Count ?? 0
             };
         }
     }

@@ -20,7 +20,7 @@ namespace HomeFinish.Application.Product.Queries.Handlers
         {
             try
             {
-                var product = await _productRepository.GetByIdAsync(request.Id);
+                var product = await _productRepository.GetProductByIdAsync(request.Id);
                 if (product == null) return null;
                 var productMapper = _mapper.Map<ProductDTO>(product);
                 return productMapper;

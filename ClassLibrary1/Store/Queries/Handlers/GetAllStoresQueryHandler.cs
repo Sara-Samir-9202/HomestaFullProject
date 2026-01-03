@@ -22,7 +22,10 @@ namespace HomeFinish.Application.Store.Handlers
             {
                 StoreId = s.StoreId,
                 Name = s.Name,
-                Phone = s.Phone
+                Phone = s.Phone,
+                Email = s.Email,
+                Address = s.Address,
+                WorkingHours = s.WorkingHours
             }).ToList();
         }
     }
