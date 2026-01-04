@@ -53,6 +53,12 @@ namespace HomeFinish.DataAccess
                 .HasMany(o => o.OrderItems)
                 .WithOne(oi => oi.Order)
                 .HasForeignKey(oi => oi.OrderId);
+            // for not allowing storing more than one order in database
+            builder.Entity<Order>()
+            .HasIndex(o => new { o.UserId, o.Status })
+            .IsUnique()
+            .HasFilter("[Status] = 0"); // Pending
+
             base.OnModelCreating(builder);
 
             builder.Entity<Product>()

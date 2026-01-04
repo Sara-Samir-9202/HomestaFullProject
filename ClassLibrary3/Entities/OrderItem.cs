@@ -7,7 +7,8 @@ namespace HomeFinish.Domain.Entities
         public int OrderItemId { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
-
+        public string ProductColor { get; set; }
+        public string ProductImage { get; set; }
         public int OrderId { get; set; }
         public Order Order { get; set; }
         [ForeignKey("Product")]

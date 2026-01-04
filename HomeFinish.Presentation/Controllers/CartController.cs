@@ -163,7 +163,9 @@ namespace HomeFinish.API.Controllers
             {
                 UserId = userId,
                 ProductId = dto.ProductId,
-                Quantity = dto.Quantity
+                Quantity = dto.Quantity,
+                ColorId = dto.ColorId
+                
             };
 
             var result = await _mediator.Send(command);
@@ -193,9 +195,6 @@ namespace HomeFinish.API.Controllers
             };
 
             var success = await _mediator.Send(command);
-
-            if (!success)
-                return NotFound(new { message = "Cart item not found or insufficient stock" });
 
             return Ok(new { message = "Cart item updated successfully" });
         }
@@ -238,26 +237,6 @@ namespace HomeFinish.API.Controllers
             return Ok(new { message = "Cart cleared successfully" });
         }
 
-        /// POST: api/Cart/checkout/{cartId}
-     
-        [HttpPost("checkout/{cartId}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> CheckoutCart(int cartId)
-        {
-            var userId = GetUserId();
-            var command = new CheckoutCartCommand
-            {
-                UserId = userId,
-                CartId = cartId
-            };
-
-            var success = await _mediator.Send(command);
-
-            if (!success)
-                return BadRequest(new { message = "Failed to checkout cart" });
-
-            return Ok(new { message = "Cart checked out successfully" });
-        }
+        
     }
 }

@@ -10,6 +10,9 @@ namespace HomeFinish.Application.Order.DTOs
         public OrderStatus Status { get; set; }
         public decimal TotalPrice { get; set; }
         public paymentMethod PaymentMethod { get; set; }
+        public string? Address { get; set; }
+        public string? City { get; set; }
+        public string? Country { get; set; }
         public List<OrderItemDetailResponse> Items { get; set; }
     }
     public class OrderItemDetailResponse

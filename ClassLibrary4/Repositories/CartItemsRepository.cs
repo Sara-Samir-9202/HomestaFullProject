@@ -18,6 +18,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<CartItem?> GetCartItemByIdAsync(int cartItemId)
         {
             return await _context.CartItem
+                .Include(ci => ci.Cart)
                 .Include(ci => ci.Product)
                     .ThenInclude(p => p.ProductImage)
                 .Include(ci => ci.Product)

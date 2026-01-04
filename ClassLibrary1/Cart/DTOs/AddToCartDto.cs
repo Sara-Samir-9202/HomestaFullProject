@@ -11,5 +11,8 @@ namespace HomeFinish.Application.Cart.DTOs
         [Required(ErrorMessage = "Quantity is required")]
         [Range(1, int.MaxValue, ErrorMessage = "Quantity must be at least 1")]
         public int Quantity { get; set; } = 1;
+        [Required(ErrorMessage = "ColorID is required")]
+        public int ColorId { get; set; }
+
     }
 }

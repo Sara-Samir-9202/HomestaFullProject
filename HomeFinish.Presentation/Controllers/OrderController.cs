@@ -63,7 +63,44 @@ namespace HomeFinish.Presentation.Controllers
             if (response == null) return NotFound();
             return Ok(response);
         }
-        [HttpPost("Create")]
+        
+        [HttpPost("shipping")]
+        public async Task<IActionResult> Shipping(ShippingOrderCommand shippingOrderCommand)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized("Invalid token");
+
+            shippingOrderCommand.UserId = userId; 
+
+            var response = await _mediator.Send(shippingOrderCommand);
+            return Ok(response);
+        }
+        
+
+        [HttpPost("payment")]
+        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto dto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            var command = new CheckoutOrderCommand
+            {
+                OrderId = dto.OrderId,
+                UserId = userId,
+                PaymentMethod = dto.PaymentMethod
+            };
+
+            var result = await _mediator.Send(command);
+            return Ok(new
+            {
+                message = "Order Payment made successfully",
+                success = result,
+            });
+        }
+        [HttpPost("Create/Place")]
         public async Task<IActionResult> Create(CreateOrderCommand createOrder)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -71,10 +108,14 @@ namespace HomeFinish.Presentation.Controllers
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized("Invalid token");
 
-            createOrder.UserId = userId; 
+            createOrder.UserId = userId;
 
             var response = await _mediator.Send(createOrder);
-            return Ok(response);
+            return Ok(new
+            {
+                OrderId = response,
+                message = "Congratulation,Order placed successfully"
+            });
         }
         [HttpPut("status")]
         [Authorize(Roles = "Admin,Seller")]
@@ -85,6 +126,7 @@ namespace HomeFinish.Presentation.Controllers
                 return NotFound("Order not found");
             return Ok("Update succeeded");
         }
+
 
         [HttpPut("item/update")]
         public async Task<IActionResult> UpdateItem(UpdateOrderItemQuantityCommand command)
@@ -106,28 +148,6 @@ namespace HomeFinish.Presentation.Controllers
                 return NotFound("Order item not found");
 
             return Ok("Delete succeeded");
-        }
-
-        [HttpPost("checkout")]
-        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto dto)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized();
-
-            var command = new CheckoutOrderCommand
-            {
-                OrderId = dto.OrderId,
-                UserId = userId,
-                PaymentMethod = dto.PaymentMethod
-            };
-
-            var result = await _mediator.Send(command);
-            return Ok(new
-            {
-                success = result,
-                message = "Order checked out successfully"
-            });
         }
     }
 

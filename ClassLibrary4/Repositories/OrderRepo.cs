@@ -37,7 +37,14 @@ namespace HomeFinish.Infrastructure.Repositories
                     .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(o => o.OrderId == id);
         }
-        
+        public async Task<Order?> GetPendingOrderByUserIdAsync(string userId)
+        {
+            return await _context.Orders
+                .Include(o => o.OrderItems)
+                .Where(o => o.UserId == userId && o.Status == OrderStatus.Pending)
+                .OrderByDescending(o => o.OrderDate)
+                .FirstOrDefaultAsync();
+        }
         public async Task<List<Order>> GetOrdersByStoreIdAsync(int storeId)
         {
             return await _context.Orders
