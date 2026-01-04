@@ -33,7 +33,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
             try
             {
                 // التحقق من وجود المنتج
-                var product = await _productRepository.GetByIdAsync(request.ProductId);
+                var product = await _productRepository.GetProductByIdAsync(request.ProductId);
                 if (product == null)
                 {
                     return new AddToCartResponseDto
@@ -105,8 +105,32 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                 var selectedColor = product.Colors
                 .FirstOrDefault(c => c.Id == request.ColorId);
 
-                if (selectedColor == null)
-                    throw new BusinessException("Invalid color selected");
+                //if (selectedColor == null)
+                //{
+                //    return new AddToCartResponseDto
+                //    {
+                //        Success = false,
+                //        Message = "Invalid Color Selected"
+                //    };
+                //}
+                if (!product.Colors.Any())
+                {
+                    return new AddToCartResponseDto
+                    {
+                        Success = false,
+                        Message = "Product has no colors loaded"
+                    };
+                }
+
+                if (request.ColorId <= 0)
+                {
+                    return new AddToCartResponseDto
+                    {
+                        Success = false,
+                        Message = "ColorId not provided"
+                    };
+                }
+
 
                 var imageUrl = product.ProductImage.FirstOrDefault()?.ImageUrl ?? "";
                 // إضافة منتج جديد إلى العربة

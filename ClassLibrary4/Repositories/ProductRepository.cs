@@ -22,6 +22,7 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.Products
                 .Include(p => p.Colors)
+                .Include(p => p.ProductImage)
                 .FirstOrDefaultAsync(p => p.ProductId == id);
         }
 

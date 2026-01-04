@@ -46,7 +46,7 @@ namespace HomeFinish.Application.Order.Commands.Handlers
                         ProductId = item.ProductId,
                         Quantity = item.Quantity,
                         UnitPrice = item.UnitPrice,
-                        ProductColor = item.Color.Color,
+                        ProductColor = item.Color?.Color,
                         ProductImage = item.ProductImageUrl
                     });
                 }
