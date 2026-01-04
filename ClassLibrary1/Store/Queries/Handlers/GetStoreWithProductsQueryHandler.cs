@@ -49,7 +49,11 @@ namespace HomeFinish.Application.Store.Handlers
             var productImages = store.Products.Select(p => new ProductImageDto
             {
                 ProductId = p.ProductId,
-                ImageUrls = p.ProductImage.Select(img => img.ImageUrl).ToList()
+                Images = p.ProductImage.Select(img => new ProductImageItemDto
+                {
+                    // Assuming ProductImageItemDto has at least an ImageUrl property
+                    ImageUrl = img.ImageUrl
+                }).ToList()
             }).ToList();
 
             // إضافة الصور لكل منتج داخل الـ DTO

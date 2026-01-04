@@ -4,6 +4,7 @@ using HomeFinish.Application.ProductImage.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace HomeFinish.Presentation.Controllers
 {
@@ -17,12 +18,13 @@ namespace HomeFinish.Presentation.Controllers
         {
             _mediator = mediator;
         }
+
         [Authorize(Roles = "Seller,Admin")]
         [HttpPost("upload")]
         public async Task<IActionResult> Upload([FromForm] ProductImageCommand command)
         {
             var result = await _mediator.Send(command);
-            return Ok(new { imageUrls = result });
+            return Ok(result);
         }
 
         [HttpGet("product/{productId}")]
@@ -31,6 +33,7 @@ namespace HomeFinish.Presentation.Controllers
             var result = await _mediator.Send(new GetProductImagesQuery(productId));
             return Ok(result);
         }
+
         [HttpDelete("{productImageId}")]
         public async Task<IActionResult> DeleteImage(int productImageId)
         {
