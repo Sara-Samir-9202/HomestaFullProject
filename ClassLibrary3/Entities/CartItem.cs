@@ -16,6 +16,9 @@ namespace HomeFinish.Domain.Entities
 
         [Required]
         public int ProductId { get; set; }
+        public int? ColorId { get; set; }
+        public ColorProduct? Color { get; set; }
+        public string ProductImageUrl { get; set; }
 
         public Product Product { get; set; } = null!;
 

@@ -1,5 +1,6 @@
 ﻿using HomeFinish.Application.Cart.Commands;
 using HomeFinish.Application.Cart.DTOs;
+using HomeFinish.Application.Order.DTOs;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
@@ -88,6 +89,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     }
 
                     existingCartItem.Quantity = newQuantity;
+                   
                     await _cartItemRepository.UpdateAsync(existingCartItem);
 
                     var totalItems = await GetTotalItemsInCart(cart.CartId);
@@ -99,15 +101,23 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                         CartItemId = existingCartItem.CartItemId,
                         TotalItems = totalItems
                     };
-                }  
+                }
+                var selectedColor = product.Colors
+                .FirstOrDefault(c => c.Id == request.ColorId);
 
+                if (selectedColor == null)
+                    throw new BusinessException("Invalid color selected");
+
+                var imageUrl = product.ProductImage.FirstOrDefault()?.ImageUrl ?? "";
                 // إضافة منتج جديد إلى العربة
                 var cartItem = new CartItem
                 {
                     CartId = cart.CartId,
                     ProductId = request.ProductId,
                     Quantity = request.Quantity,
-                    UnitPrice = product.Price
+                    UnitPrice = product.Price,
+                    ColorId = request.ColorId,
+                    ProductImageUrl = imageUrl
                 };
 
                 await _cartItemRepository.AddAsync(cartItem);

@@ -21,18 +21,23 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
             _cartItemRepository = cartItemRepository;
             _productRepository = productRepository;
         }
-
         public async Task<bool> Handle(UpdateCartItemCommand request, CancellationToken cancellationToken)
         {
             try
             {
                 var cartItem = await _cartItemRepository.GetCartItemByIdAsync(request.CartItemId);
-                if (cartItem == null || cartItem.Cart?.UserId != request.UserId)
-                    return false;
+                if (cartItem == null)
+                    throw new Exception("Cart item not found");
+
+                if (cartItem.Cart?.UserId != request.UserId)
+                    throw new Exception("Unauthorized: You cannot modify this cart item");
 
                 var product = await _productRepository.GetByIdAsync(cartItem.ProductId);
-                if (product == null || product.Quantity < request.Quantity)
-                    return false;
+                if (product == null)
+                    throw new Exception("Product not found");
+
+                if (product.Quantity < request.Quantity)
+                    throw new Exception($"Insufficient stock. Only {product.Quantity} items available");
 
                 cartItem.Quantity = request.Quantity;
                 await _cartItemRepository.UpdateAsync(cartItem);

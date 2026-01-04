@@ -1,5 +1,7 @@
-﻿using HomeFinish.Application.Category.Services;
+﻿using System.Text;
+using HomeFinish.Application.Category.Services;
 using HomeFinish.Application.Common.Services;
+using HomeFinish.Application.Order.DTOs;
 using HomeFinish.DataAccess;
 using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
@@ -15,7 +17,6 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -140,7 +141,8 @@ app.UseSwaggerUI(c =>
     //c.RoutePrefix = string.Empty; // يخلي Swagger هو الصفحة الرئيسية
 });
 
-
+app.UseRouting();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseAuthentication();

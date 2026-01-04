@@ -1,4 +1,5 @@
-﻿using HomeFinish.Domain.Entities;
+﻿using HomeFinish.Application.Order.DTOs;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
 
@@ -15,29 +16,22 @@ namespace HomeFinish.Application.Order.Commands.Handlers
         }
         public async Task<int> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
         {
-            var cart = await _cartRepo.GetCartByUserIdAsync(request.UserId);
-            if (cart == null || !cart.CartItems.Any())
-                throw new Exception("Cart is Empty");
-            var order = new HomeFinish.Domain.Entities.Order
-            {
-                UserId = request.UserId,
-                OrderDate = DateTime.Now,
-                Status = OrderStatus.Pending,
-                PaymentMethod = request.PaymentMethod,
-                OrderItems = new List<OrderItem>()
+            
+            var order = await _orderRepo.GetPendingOrderByUserIdAsync(request.UserId);
 
-            };
-            foreach (var item in cart.CartItems)
+            if (order == null)
+                throw new BusinessException("Order not found");
+            if (order.PaymentMethod == null)
+                throw new BusinessException("Please complete payment before placing the order");
+
+            order.Status = OrderStatus.Processing;
+            var cart = await _cartRepo.GetCartByUserIdAsync(request.UserId);
+            if (cart != null)
             {
-                order.OrderItems.Add(new OrderItem
-                {
-                    ProductId = item.ProductId,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.UnitPrice
-                });
+                cart.IsCheckedOut = true;
+                await _cartRepo.ClearCartAsync(request.UserId);
+                await _cartRepo.SaveAsync();
             }
-            order.TotalPrice = order.OrderItems.Sum(i => i.UnitPrice * i.Quantity);
-            await _orderRepo.AddAsync(order);
             await _orderRepo.SaveAsync();
             return order.OrderId;
         }
