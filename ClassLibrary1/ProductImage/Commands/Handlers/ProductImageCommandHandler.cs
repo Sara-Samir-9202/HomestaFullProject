@@ -1,9 +1,15 @@
-﻿using HomeFinish.Domain.Shared.Repositories;
+﻿using HomeFinish.Application.ProductImage.DTOs;
+using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using System;
 
 namespace HomeFinish.Application.ProductImage.Commands.Handlers
 {
-    public class ProductImagesCommandHandler : IRequestHandler<ProductImageCommand, List<string>>
+    public class ProductImagesCommandHandler : IRequestHandler<ProductImageCommand, List<CreatedProductImageDto>>
     {
         private readonly IProductImageRepository _productImageRepository;
 
@@ -12,16 +18,16 @@ namespace HomeFinish.Application.ProductImage.Commands.Handlers
             _productImageRepository = productImageRepository;
         }
 
-        public async Task<List<string>> Handle(ProductImageCommand request, CancellationToken cancellationToken)
+        public async Task<List<CreatedProductImageDto>> Handle(ProductImageCommand request, CancellationToken cancellationToken)
         {
-            if (request.Images == null || !request.Images.Any())
-                throw new Exception("At least one image is required");
+            if (request.Images == null || request.Images.Count == 0)
+                throw new Exception("At least one image is required.");
 
             var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "product-images");
             if (!Directory.Exists(uploadsFolder))
                 Directory.CreateDirectory(uploadsFolder);
 
-            var imageUrls = new List<string>();
+            var createdImages = new List<CreatedProductImageDto>();
 
             foreach (var image in request.Images)
             {
@@ -34,9 +40,8 @@ namespace HomeFinish.Application.ProductImage.Commands.Handlers
                 }
 
                 var imageUrl = $"/product-images/{fileName}";
-                imageUrls.Add(imageUrl);
 
-                var productImage = new Domain.Entities.ProductImage
+                var productImage = new HomeFinish.Domain.Entities.ProductImage
                 {
                     ProductId = request.ProductId,
                     FileName = fileName,
@@ -44,10 +49,16 @@ namespace HomeFinish.Application.ProductImage.Commands.Handlers
                 };
 
                 await _productImageRepository.AddAsync(productImage);
+                await _productImageRepository.SaveAsync(); // Save to generate ID
+
+                createdImages.Add(new CreatedProductImageDto
+                {
+                    ProductImageId = productImage.ProductImageId,
+                    ImageUrl = imageUrl
+                });
             }
 
-            await _productImageRepository.SaveAsync();
-            return imageUrls;
+            return createdImages;
         }
     }
 }
