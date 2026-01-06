@@ -40,5 +40,13 @@ namespace HomeFinish.Presentation.Controllers
             var result = await _mediator.Send(new DeleteProductImageCommand(productImageId));
             return Ok(result);
         }
+        [Authorize(Roles = "Seller,Admin")]
+        [HttpPut("update")]
+        public async Task<IActionResult> UpdateImage([FromForm] UpdateProductImageCommand command)
+        {
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+
     }
 }

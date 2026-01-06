@@ -1,11 +1,6 @@
 ﻿using HomeFinish.Application.ProductImage.DTOs;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Collections.Generic;
-using System;
 
 namespace HomeFinish.Application.ProductImage.Commands.Handlers
 {
