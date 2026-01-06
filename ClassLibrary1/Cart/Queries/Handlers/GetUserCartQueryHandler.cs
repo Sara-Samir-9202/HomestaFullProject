@@ -40,7 +40,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     ProductName = ci.Product?.Name ?? "Unknown",
                     // ProductColor = ci.Product?.Colors ?? "N/A",
                     ColorName = ci.Color?.Color ?? "Unknown",
-
+                    ColorId = ci.Color?.Id ?? 0,
                     // ProductImageUrl = ci.Product?.ProductImage?.FirstOrDefault()?.ImageUrl,
                     UnitPrice = ci.UnitPrice,
                     Quantity = ci.Quantity,

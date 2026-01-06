@@ -63,6 +63,17 @@ namespace HomeFinish.Infrastructure.Repositories
                    .ThenInclude(p => p.Store)
                    .ToListAsync();
         }
+        public async Task<Order?> GetOrderByOrderItemId(int cartItemId)
+        {
+            return await _context.OrderItems
+                   .Where(oi => oi.OrderItemId == cartItemId)
+                   .Include(oi=>oi.Order)
+                   .ThenInclude(oi=>oi.OrderItems)
+                   .ThenInclude(oi=>oi.Product)
+                   .ThenInclude(oi=>oi.ProductImage)
+                   .Select(oi=>oi.Order)
+                   .FirstOrDefaultAsync();
+        }
 
 
 

@@ -17,7 +17,9 @@ namespace HomeFinish.Application.Order.Commands.Handlers
         }
         public async Task<bool> Handle(UpdateOrderItemQuantityCommand request, CancellationToken cancellationToken)
         {
-            var order = await _orderRepo.GetByIdAsync(request.OrderItemId);
+            var order = await _orderRepo.GetOrderByOrderItemId(request.OrderItemId);
+            if (order == null)
+                throw new BusinessException("Order not found");
             if (order.Status == OrderStatus.Processing)
                 throw new BusinessException("Can't update order item after Placing");
             var item = await _orderItemRepo.GetByIdAsync(request.OrderItemId);

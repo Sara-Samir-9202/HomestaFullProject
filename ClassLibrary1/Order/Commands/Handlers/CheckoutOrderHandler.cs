@@ -26,8 +26,11 @@ namespace HomeFinish.Application.Order.Commands.Handlers
         {
             var order = await _orderRepo.GetOrderByIdAsync(request.OrderId);
 
-            if (order == null || !order.OrderItems.Any())
-                throw new BusinessException("Order not found ,Please add products to cart first");
+            if (order == null)
+                throw new BusinessException("Order not found");
+
+            if (!order.OrderItems.Any())
+                throw new BusinessException("Your cart is empty. Please add products first");
             if (order.Phone == null || order.City == null)
                 throw new BusinessException("Shipping information is missing");
 
@@ -35,8 +38,8 @@ namespace HomeFinish.Application.Order.Commands.Handlers
                 throw new BusinessException("Order already checked out");
 
             //  Cash On Delivery 
-            if (request.PaymentMethod != paymentMethod.CashOnDelivery)
-                throw new BusinessException("Payment method not supported yet");
+            if (request.PaymentMethod == null)
+                throw new BusinessException("Payment method required");
 
             // Update order
             

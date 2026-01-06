@@ -30,6 +30,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                 CartItemId = cartItem.CartItemId,
                 ProductId = cartItem.ProductId,
                 ProductName = cartItem.Product?.Name,
+                ColorId = cartItem.Color?.Id ?? 0,
                 ColorName = cartItem.Color?.Color ?? "Unknown",
                 Quantity = cartItem.Quantity,
                 UnitPrice = cartItem.UnitPrice,

@@ -8,7 +8,7 @@ namespace HomeFinish.Application.Order.DTOs
         public DateTime OrderDate { get; set; }
         public string OrderDateFormatted => OrderDate.ToString("dd/MM/yyyy HH:mm");
         public OrderStatus Status { get; set; }
-        public decimal TotalPrice { get; set; }
+        public decimal TotalPrice { get; set; } 
         public paymentMethod PaymentMethod { get; set; }
         public string? Address { get; set; }
         public string? City { get; set; }

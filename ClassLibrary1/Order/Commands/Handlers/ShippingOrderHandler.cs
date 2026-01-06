@@ -50,8 +50,7 @@ namespace HomeFinish.Application.Order.Commands.Handlers
                     });
                 }
 
-                order.TotalPrice = cart.TotalPrice;
-
+                order.TotalPrice = cart.CartItems.Sum(ci => ci.FinalPrice * ci.Quantity);
                 await _orderRepo.AddAsync(order);
             }
 
