@@ -62,16 +62,16 @@ namespace HomeFinish.DataAccess
             base.OnModelCreating(builder);
 
             builder.Entity<Product>()
-    .HasOne(p => p.Store)
-    .WithMany(s => s.Products)  // make sure you add a Products collection in Store
-    .HasForeignKey(p => p.StoreId)
-    .OnDelete(DeleteBehavior.Cascade);
+            .HasOne(p => p.Store)
+            .WithMany(s => s.Products)  // make sure you add a Products collection in Store
+            .HasForeignKey(p => p.StoreId)
+            .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<Product>()
-      .HasOne(p => p.Category)
-      .WithMany()
-      .HasForeignKey(p => p.CategoryId)
-      .OnDelete(DeleteBehavior.Restrict);
+              .HasOne(p => p.Category)
+              .WithMany()
+              .HasForeignKey(p => p.CategoryId)
+              .OnDelete(DeleteBehavior.Restrict);
 
 
 
@@ -82,6 +82,11 @@ namespace HomeFinish.DataAccess
                 .OnDelete(DeleteBehavior.Cascade);
 
 
+            builder.Entity<CartItem>()
+            .HasOne(ci => ci.Color)
+            .WithMany() // لو ColorProduct معندهاش Collection
+            .HasForeignKey(ci => ci.ColorId)
+            .OnDelete(DeleteBehavior.Cascade);
 
             //builder.Entity<StoreProduct>()
             //    .HasOne(sp => sp.Category)

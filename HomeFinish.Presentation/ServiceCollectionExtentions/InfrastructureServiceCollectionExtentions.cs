@@ -11,9 +11,8 @@ namespace HomeFinish.Presentation.ServiceCollectionExtentions
             services.AddScoped<IAuthRepository, AuthRepository>();
             services.AddScoped<IPackageItemRepository, PackageItemRepository>();
             services.AddScoped<IPackageRepository, PackageRepository>();
-            services.AddScoped<IStoreProductRepository, StoreProductRepository>();
             services.AddScoped<ICartRepository, CartRepository>();
-            services.AddScoped<ICartItemRepository, CartItemsRepository>();
+            services.AddScoped<ICartItemRepository, CartItemRepository>();
             services.AddScoped<IStoreRepository, StoreRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IOrderRepo, OrderRepo>();

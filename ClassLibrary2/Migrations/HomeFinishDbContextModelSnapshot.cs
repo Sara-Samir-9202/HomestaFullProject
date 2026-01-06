@@ -776,7 +776,8 @@ namespace HomeFinish.DataAccess.Migrations
 
                     b.HasOne("HomeFinish.Domain.Entities.ColorProduct", "Color")
                         .WithMany()
-                        .HasForeignKey("ColorId");
+                        .HasForeignKey("ColorId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
                         .WithMany("CartItems")
