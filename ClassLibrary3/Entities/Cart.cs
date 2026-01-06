@@ -5,18 +5,29 @@ namespace HomeFinish.Domain.Entities
 {
     public class Cart
     {
-    
         [Key]
         public int CartId { get; set; }
 
-        [ForeignKey("User")]
+        [Required]
         public string UserId { get; set; } = null!;
 
-
         // Relationships
-        public User? User { get; set; }
+        public User User { get; set; }
+
         public ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
-        public DateTime CreatedAt { get; set; }
-        public bool IsCheckedOut { get; set; }
+
+        [Required]
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public DateTime? UpdatedAt { get; set; }
+
+        public bool IsCheckedOut { get; set; } = false;
+
+        // Computed Properties
+        [NotMapped]
+        public int TotalItems => CartItems.Sum(ci => ci.Quantity);
+
+        [NotMapped]
+        public decimal TotalPrice => CartItems.Sum(ci => ci.TotalPrice);
     }
 }

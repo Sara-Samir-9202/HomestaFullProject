@@ -1,15 +1,12 @@
-﻿using MediatR;
+﻿using HomeFinish.Application.Cart.DTOs;
+using MediatR;
 namespace HomeFinish.Application.Cart.Commands
 {
-    public class AddToCartCommand : IRequest<bool>
+    public class AddToCartCommand : IRequest<AddToCartResponseDto>
     {
-        public int StoreProductId { get; }
-        public int Quantity { get; }
-
-        public AddToCartCommand(int storeProductId, int quantity)
-        {
-            StoreProductId = storeProductId;
-            Quantity = quantity;
-        }
+        public string UserId { get; set; } = null!;
+        public int ProductId { get; set; }
+        public int Quantity { get; set; } = 1;
+        public int ColorId { get; set; }
     }
 }

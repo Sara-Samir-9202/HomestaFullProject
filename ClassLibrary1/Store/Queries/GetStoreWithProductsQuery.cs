@@ -12,5 +12,5 @@ namespace HomeFinish.Application.Store.Queries
             StoreId = storeId;
         }
     }
-}
 
+}

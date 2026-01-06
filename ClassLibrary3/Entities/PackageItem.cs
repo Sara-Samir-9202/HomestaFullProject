@@ -1,4 +1,6 @@
-﻿namespace HomeFinish.Domain.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace HomeFinish.Domain.Entities
 {
     public class PackageItem
     {

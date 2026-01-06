@@ -14,8 +14,11 @@ namespace HomeFinish.Infrastructure.Repositories
         }
         public async Task<List<Order>> GetAllByUserIdAsync(string userId)
         {
-            return await _context.Orders.Where(o => o.UserId == userId)
+            return await _context.Orders
                          .Include(o => o.OrderItems)
+                         .ThenInclude(oi => oi.Product)
+                         .ThenInclude(p => p.ProductImage)
+                         .Where(o => o.UserId == userId)
                          .ToListAsync();
         }
         public async Task<Order?> GetOrderDetailsAsync(int orderId, string userId)
@@ -24,18 +27,53 @@ namespace HomeFinish.Infrastructure.Repositories
                             .Where(o => o.OrderId == orderId && o.UserId == userId)
                              .Include(o => o.OrderItems)
                             .ThenInclude(oi => oi.Product)
-                             .ThenInclude(sp => sp.Product)
+                             .ThenInclude(p => p.ProductImage)
                             .FirstOrDefaultAsync();
         }
         public async Task<Order?> GetOrderByIdAsync(int id)
         {
             return await _context.Orders
                 .Include(o => o.OrderItems)
-                    .ThenInclude(i => i.Product)
-                        .ThenInclude(sp => sp.Product)
+                    .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(o => o.OrderId == id);
         }
-        
+        public async Task<Order?> GetPendingOrderByUserIdAsync(string userId)
+        {
+            return await _context.Orders
+                .Include(o => o.OrderItems)
+                .Where(o => o.UserId == userId && o.Status == OrderStatus.Pending)
+                .OrderByDescending(o => o.OrderDate)
+                .FirstOrDefaultAsync();
+        }
+        public async Task<List<Order>> GetOrdersByStoreIdAsync(int storeId)
+        {
+            return await _context.Orders
+                   .Include(o => o.OrderItems)
+                   .ThenInclude(oi => oi.Product)
+                   .ThenInclude(p => p.Store)
+                   .Where(o => o.OrderItems
+                       .Any(oi => oi.Product.StoreId == storeId))
+                      .ToListAsync();
+        }
+        public async Task<List<Order>> GetAllOrdersAsync()
+        {
+            return await _context.Orders
+                   .Include(o => o.OrderItems)
+                   .ThenInclude(oi => oi.Product)
+                   .ThenInclude(p => p.Store)
+                   .ToListAsync();
+        }
+        public async Task<Order?> GetOrderByOrderItemId(int cartItemId)
+        {
+            return await _context.OrderItems
+                   .Where(oi => oi.OrderItemId == cartItemId)
+                   .Include(oi=>oi.Order)
+                   .ThenInclude(oi=>oi.OrderItems)
+                   .ThenInclude(oi=>oi.Product)
+                   .ThenInclude(oi=>oi.ProductImage)
+                   .Select(oi=>oi.Order)
+                   .FirstOrDefaultAsync();
+        }
 
 
 

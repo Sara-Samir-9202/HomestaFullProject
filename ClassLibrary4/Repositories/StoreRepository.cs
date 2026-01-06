@@ -15,6 +15,7 @@ namespace HomeFinish.Infrastructure.Repositories
                 throw new ArgumentException("Store ID لا يمكن أن يكون null");
 
             var store = await _context.Stores
+                .Include(s => s.Seller)
                 .FirstOrDefaultAsync(s => s.StoreId == storeId);
 
             if (store == null)
@@ -23,13 +24,31 @@ namespace HomeFinish.Infrastructure.Repositories
             return store;
         }
 
+        // ===============================
+        // جلب المتجر مع كل المنتجات، الألوان والصور
+        // ===============================
+        public async Task<Store> GetStoreWithProducts(int id)
+        {
+            var store = await _context.Stores
+                .Include(s => s.Seller)
+                .Include(s => s.Products)               // جلب المنتجات
+                    .ThenInclude(p => p.Colors)        // جلب ألوان كل منتج
+                .Include(s => s.Products)
+                    .ThenInclude(p => p.ProductImage)  // جلب صور كل منتج
+                .FirstOrDefaultAsync(s => s.StoreId == id);
 
+            if (store == null)
+                throw new Exception("المتجر غير موجود");
 
-        public async Task<Store?> GetStoreWithProducts(int id)
+            return store;
+        }
+
+        public async Task<IEnumerable<Store>> GetStoresBySellerId(string sellerId)
         {
             return await _context.Stores
-                .Include(s => s.StoreProducts)
-                .FirstOrDefaultAsync(s => s.StoreId == id);
+                .Include(s => s.Seller)
+                .Where(s => s.SellerId == sellerId)
+                .ToListAsync();
         }
     }
 }

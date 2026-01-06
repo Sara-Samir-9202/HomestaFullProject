@@ -1,19 +1,18 @@
 ﻿using HomeFinish.Application.Cart.DTOs;
-
-public class CartDto
+namespace HomeFinish.Application.Cart.DTOs
+{
+    public class CartDto
 {
     public int CartId { get; set; }
-    public List<CartItemDto> Items { get; set; } = new();
-    public decimal TotalPrice { get; set; }
-    public int TotalItems { get; set; }
-
-    public CartDto() { }
-
-    public CartDto(HomeFinish.Domain.Entities.Cart cart)
-    {
-        CartId = cart.CartId;
-
-        Items = cart.CartItems?.Select(ci => new CartItemDto(ci)).ToList() ?? new List<CartItemDto>();
-    }
+    public string UserId { get; set; } = string.Empty;
+    public List<CartItemDto> CartItems { get; set; } = new();
+    public int TotalItems => CartItems.Sum(ci => ci.Quantity);
+    public decimal SubTotal => CartItems.Sum(ci => ci.FinalPrice * ci.Quantity);
+    public decimal Shipping { get; set; } = 0;
+    public decimal Tax { get; set; } = 0;
+    public decimal TotalPrice => SubTotal + Shipping + Tax;
+    public DateTime CreatedAt { get; set; }
+    public bool IsEmpty => !CartItems.Any();
+}
 
 }

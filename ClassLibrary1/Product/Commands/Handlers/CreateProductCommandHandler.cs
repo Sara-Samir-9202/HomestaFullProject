@@ -1,13 +1,14 @@
 ﻿using AutoMapper;
+using HomeFinish.Application.Product.DTOs;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
-using HomeFinish.Infrastructure.Repositories;
 using MediatR;
 
 
 namespace HomeFinish.Application.Product.Commands.Handlers
 {
     public class CreateProductCommandHandler :
-        IRequestHandler<CreateProductCommand, string>
+        IRequestHandler<CreateProductCommand, ProductDTO>
 
     {
         private readonly IProductRepository _productRepository;
@@ -21,26 +22,28 @@ namespace HomeFinish.Application.Product.Commands.Handlers
             _mapper = mapper;
             _productRepository = productRepository;
         }
-        public async Task<string> Handle(CreateProductCommand request, CancellationToken cancellationToken)
+        async Task<ProductDTO> IRequestHandler<CreateProductCommand, ProductDTO>.Handle(CreateProductCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var productMapper = _mapper.Map<Domain.Entities.Product>(request.productDTO);
-                //var product = new Domain.Entities.Product()
-                //{
-                //    Description = request.productDTO.Description,
-                //    Name = request.productDTO.Name,
-                //    SubCategoryId = request.productDTO.SubCategoryId,
-                //};
+                var productMapper = _mapper.Map<Domain.Entities.Product>(request.Product);
                 await _productRepository.AddAsync(productMapper);
                 await _productRepository.SaveAsync();
-                return "Success";
+                foreach (var color in request.Product.Colors.Distinct())
+                {
+                    productMapper.Colors.Add(new ColorProduct
+                    {
+                        Color = color,
+                        ProductId = productMapper.ProductId
+                    });
+                }
+                await _productRepository.SaveAsync();
+                return _mapper.Map<ProductDTO>(productMapper);
             }
             catch (Exception e)
             {
-                return "Failed :" + e.Message;
+                throw new ApplicationException("Failed: " + e.Message, e);
             }
-
         }
     }
 }

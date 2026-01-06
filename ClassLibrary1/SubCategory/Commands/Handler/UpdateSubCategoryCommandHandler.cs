@@ -1,6 +1,9 @@
 ﻿using AutoMapper;
+using HomeFinish.Application.SubCategory.Commands;
 using HomeFinish.Application.SubCategory.Dtos;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
+using HomeFinish.Domain.Shared.Services;
 using MediatR;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,32 +15,39 @@ namespace HomeFinish.Application.SubCategory.Commands.Handler
     {
         private readonly ISubCategoryRepository _subCategoryRepository;
         private readonly IMapper _mapper;
+        private readonly IFileStorageService _fileStorage;
 
         public UpdateSubCategoryCommandHandler(
             ISubCategoryRepository subCategoryRepository,
-            IMapper mapper)
+            IMapper mapper,
+            IFileStorageService fileStorage)
         {
             _subCategoryRepository = subCategoryRepository;
             _mapper = mapper;
+            _fileStorage = fileStorage;
         }
 
         public async Task<SubCategoryResponseDto> Handle(
             UpdateSubCategoryCommand request,
             CancellationToken cancellationToken)
         {
-            var subCategoryEntity =
-                await _subCategoryRepository.GetByIdAsync(request.Dto.SubCategoryId);
+            // 1️⃣ Map DTO → Entity
+            var subCategoryEntity = _mapper.Map<HomeFinish.Domain.Entities.SubCategory>(request.Dto);
 
-            if (subCategoryEntity == null)
+            // 2️⃣ حفظ الصورة لو موجودة
+            if (request.Dto.ImageBytes != null && request.Dto.ImageExtension != null)
             {
-                return null!;
+                subCategoryEntity.ImagePath = await _fileStorage.SaveFileAsync(
+                    request.Dto.ImageBytes,
+                    request.Dto.ImageExtension
+                );
             }
 
-            _mapper.Map(request.Dto, subCategoryEntity);
-
-            _subCategoryRepository.Update(subCategoryEntity);
+            // 3️⃣ Save في الداتابيز
+           _subCategoryRepository.Update(subCategoryEntity);
             await _subCategoryRepository.SaveAsync();
 
+            // 4️⃣ رجوع Response DTO
             return _mapper.Map<SubCategoryResponseDto>(subCategoryEntity);
         }
     }

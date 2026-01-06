@@ -4,11 +4,12 @@ namespace HomeFinish.Application.Cart.DTOs
 {
     public class UpdateCartItemDto
     {
-        [Required]
+
+        [Required(ErrorMessage = "Cart Item ID is required")]
         public int CartItemId { get; set; }
 
-        [Required]
-        [Range(1, 1000)]
+        [Required(ErrorMessage = "Quantity is required")]
+        [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100")]
         public int Quantity { get; set; }
     }
 }

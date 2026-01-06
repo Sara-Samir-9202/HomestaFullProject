@@ -2,7 +2,9 @@
 using HomeFinish.Application.ProductImage.DTOs;
 using HomeFinish.Application.ProductImage.Queries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace HomeFinish.Presentation.Controllers
 {
@@ -17,21 +19,21 @@ namespace HomeFinish.Presentation.Controllers
             _mediator = mediator;
         }
 
+        [Authorize(Roles = "Seller,Admin")]
         [HttpPost("upload")]
-        public async Task<IActionResult> Upload([FromForm] ProductImageDto dto)
+        public async Task<IActionResult> Upload([FromForm] ProductImageCommand command)
         {
-            var result = await _mediator.Send(
-                new ProductImageCommand(dto.ProductId, dto.Image)
-            );
-
-            return Ok(new { imageUrl = result });
+            var result = await _mediator.Send(command);
+            return Ok(result);
         }
+
         [HttpGet("product/{productId}")]
         public async Task<IActionResult> GetImagesByProduct(int productId)
         {
             var result = await _mediator.Send(new GetProductImagesQuery(productId));
             return Ok(result);
         }
+
         [HttpDelete("{productImageId}")]
         public async Task<IActionResult> DeleteImage(int productImageId)
         {

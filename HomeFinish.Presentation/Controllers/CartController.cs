@@ -6,11 +6,11 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace HomeFinish.Presentation.Controllers
+namespace HomeFinish.API.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
+    [ApiController]
+    [Authorize(Roles = "User")]
     public class CartController : ControllerBase
     {
         private readonly IMediator _mediator;
@@ -22,80 +22,221 @@ namespace HomeFinish.Presentation.Controllers
 
         private string GetUserId()
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userId))
-                throw new UnauthorizedAccessException("User is not authorized.");
-
-            return userId;
+            return User.FindFirstValue(ClaimTypes.NameIdentifier)
+                   ?? throw new UnauthorizedAccessException("User not authenticated");
         }
 
-        // GET My Cart
+     
         [HttpGet]
-        public async Task<IActionResult> GetMyCart()
+        [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
+        public async Task<ActionResult<CartDto>> GetCart()
         {
-            var cart = await _mediator.Send(new GetUserCartQuery());
-            return Ok(cart);
+            var userId = GetUserId();
+            var query = new GetUserCartQuery(userId);
+            var result = await _mediator.Send(query);
+            return Ok(result);
         }
 
-        // GET Items Count
+    
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(CartDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<CartDto>> GetCartById(int id)
+        {
+            var userId = GetUserId();
+            var query = new GetCartByIdQuery(id, userId);
+            var result = await _mediator.Send(query);
+
+            if (result == null)
+                return NotFound(new { message = "Cart not found" });
+
+            return Ok(result);
+        }
+
+        
+        /// GET: api/Cart/items
+    
+        [HttpGet("items")]
+        [ProducesResponseType(typeof(List<CartItemDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<List<CartItemDto>>> GetCartItems()
+        {
+            var userId = GetUserId();
+            var query = new GetCartItemsQuery(userId);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        // GET: api/Cart/items/{id}
+      
+        [HttpGet("items/{id}")]
+        [ProducesResponseType(typeof(CartItemDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<CartItemDto>> GetCartItemById(int id)
+        {
+            var userId = GetUserId();
+            var query = new GetCartItemByIdQuery(id, userId);
+            var result = await _mediator.Send(query);
+
+            if (result == null)
+                return NotFound(new { message = "Cart item not found" });
+
+            return Ok(result);
+        }
+
+        /// GET: api/Cart/count
+        
         [HttpGet("count")]
-        public async Task<IActionResult> GetCartItemsCount()
+        [ProducesResponseType(typeof(CartCountDto), StatusCodes.Status200OK)]
+        public async Task<ActionResult<CartCountDto>> GetCartCount()
         {
-            var count = await _mediator.Send(new GetCartItemsCountQuery());
-            return Ok(new { count });
+            var userId = GetUserId();
+            var query = new GetCartItemsCountQuery(userId);
+            var result = await _mediator.Send(query);
+            return Ok(result);
         }
 
-        // GET Total Price
+ 
+        /// GET: api/Cart/total
+
         [HttpGet("total")]
-        public async Task<IActionResult> GetCartTotalPrice()
+        [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
+        public async Task<ActionResult> GetCartTotal()
         {
-            var total = await _mediator.Send(new GetCartTotalPriceQuery());
-            return Ok(new { totalPrice = total });
+            var userId = GetUserId();
+            var query = new GetCartTotalQuery(userId);
+            var total = await _mediator.Send(query);
+            return Ok(new { total });
         }
 
-        // POST Add Item
+        
+
+       
+        /// GET: api/Cart/suggested
+   
+        [HttpGet("suggested")]
+        [ProducesResponseType(typeof(List<SuggestedProductDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<List<SuggestedProductDto>>> GetSuggestedProducts([FromQuery] int count = 6)
+        {
+            var userId = GetUserId();
+            var query = new GetSuggestedProductsQuery(userId, count);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        /// GET: api/Cart/exists
+    
+        [HttpGet("exists")]
+        [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
+        public async Task<ActionResult> CheckCartExists()
+        {
+            var userId = GetUserId();
+            var query = new CheckCartExistsQuery(userId);
+            var exists = await _mediator.Send(query);
+            return Ok(new { exists });
+        }
+
+        /// GET: api/Cart/check-product/{productId}
+  
+        [HttpGet("check-product/{productId}")]
+        [ProducesResponseType(typeof(ProductInCartDto), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ProductInCartDto>> CheckProductInCart(int productId)
+        {
+            var userId = GetUserId();
+            var query = new CheckProductInCartQuery(userId, productId);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+     
+        /// POST: api/Cart/add
+       
         [HttpPost("add")]
-        public async Task<IActionResult> AddToCart([FromBody] AddToCartDto dto)
+        [ProducesResponseType(typeof(AddToCartResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult<AddToCartResponseDto>> AddToCart([FromBody] AddToCartDto dto)
         {
-            var result = await _mediator.Send(new AddToCartCommand(dto.StoreProductId, dto.Quantity));
-            if (result)
-                return Ok(new { message = "Item added to cart successfully" });
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            return BadRequest(new { message = "Failed to add item to cart" });
+            var userId = GetUserId();
+            var command = new AddToCartCommand
+            {
+                UserId = userId,
+                ProductId = dto.ProductId,
+                Quantity = dto.Quantity,
+                ColorId = dto.ColorId
+                
+            };
+
+            var result = await _mediator.Send(command);
+
+            if (!result.Success)
+                return BadRequest(result);
+
+            return Ok(result);
         }
 
-        // PUT Update Cart Item
-        [HttpPut("item")]
-        public async Task<IActionResult> UpdateCartItem([FromBody] UpdateCartItemDto dto)
+        /// PUT: api/Cart/update
+    
+        [HttpPut("update")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<ActionResult> UpdateCartItem([FromBody] UpdateCartItemDto dto)
         {
-            var result = await _mediator.Send(new UpdateCartItemCommand(dto.CartItemId, dto.Quantity));
-            if (result)
-                return Ok(new { message = "Item quantity updated successfully" });
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-            return NotFound(new { message = "Item not found in cart" });
+            var userId = GetUserId();
+            var command = new UpdateCartItemCommand
+            {
+                UserId = userId,
+                CartItemId = dto.CartItemId,
+                Quantity = dto.Quantity
+            };
+
+            var success = await _mediator.Send(command);
+
+            return Ok(new { message = "Cart item updated successfully" });
         }
 
-        // DELETE Remove Item
-        [HttpDelete("item/{cartItemId}")]
-        public async Task<IActionResult> RemoveFromCart(int cartItemId)
+        /// DELETE: api/Cart/remove/{cartItemId}
+   
+        [HttpDelete("remove/{cartItemId}")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> RemoveFromCart(int cartItemId)
         {
-            var result = await _mediator.Send(new RemoveFromCartCommand(cartItemId));
-            if (result)
-                return Ok(new { message = "Item removed from cart successfully" });
+            var userId = GetUserId();
+            var command = new RemoveFromCartCommand
+            {
+                UserId = userId,
+                CartItemId = cartItemId
+            };
 
-            return NotFound(new { message = "Item not found in cart" });
+            var success = await _mediator.Send(command);
+
+            if (!success)
+                return NotFound(new { message = "Cart item not found" });
+
+            return Ok(new { message = "Item removed from cart successfully" });
         }
 
-        // DELETE Clear Cart
+        /// DELETE: api/Cart/clear
+      
         [HttpDelete("clear")]
-        public async Task<IActionResult> ClearCart()
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<ActionResult> ClearCart()
         {
-            var result = await _mediator.Send(new ClearCartCommand());
-            if (result)
-                return Ok(new { message = "Cart cleared successfully" });
+            var userId = GetUserId();
+            var command = new ClearCartCommand { UserId = userId };
+            var success = await _mediator.Send(command);
 
-            return BadRequest(new { message = "Failed to clear cart" });
+            if (!success)
+                return BadRequest(new { message = "Failed to clear cart" });
+
+            return Ok(new { message = "Cart cleared successfully" });
         }
+
+        
     }
 }
-
