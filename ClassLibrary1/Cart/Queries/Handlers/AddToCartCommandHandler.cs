@@ -41,12 +41,12 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     };
                 }
 
-                if (request.ColorId <= 0)
+                if (String.IsNullOrWhiteSpace(request.ColorName))
                 {
                     return new AddToCartResponseDto
                     {
                         Success = false,
-                        Message = "ColorId is required"
+                        Message = "Color name is required"
                     };
                 }
 
@@ -60,9 +60,10 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                         Message = "Product not found"
                     };
                 }
-
+                var selectedColor = product.Colors
+                    .FirstOrDefault(c => c.Color.ToLower() == request.ColorName.ToLower());
                 // 3️⃣ Validate color
-                if (!product.Colors.Any(c => c.Id == request.ColorId))
+                if (selectedColor == null)
                 {
                     return new AddToCartResponseDto
                     {
@@ -70,7 +71,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                         Message = "Invalid color selected"
                     };
                 }
-
+                var colorId = selectedColor.Id;
                 // 4️⃣ Validate stock
                 if (product.Quantity < request.Quantity)
                 {
@@ -102,7 +103,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
 
                 // 6️⃣ Check existing cart item (same product + same color)
                 var existingCartItem = await _cartItemRepository
-                    .GetCartItemAsync(cart.CartId, request.ProductId, request.ColorId);
+                    .GetCartItemAsync(cart.CartId, request.ProductId, colorId);
 
                 if (existingCartItem != null)
                 {
@@ -136,7 +137,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                 {
                     CartId = cart.CartId,
                     ProductId = request.ProductId,
-                    ColorId = request.ColorId,
+                    ColorId = colorId,
                     Quantity = request.Quantity,
                     UnitPrice = product.Price
                 };

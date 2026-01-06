@@ -164,7 +164,7 @@ namespace HomeFinish.API.Controllers
                 UserId = userId,
                 ProductId = dto.ProductId,
                 Quantity = dto.Quantity,
-                ColorId = dto.ColorId
+                ColorName = dto.ColorName
                 
             };
 
