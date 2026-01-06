@@ -23,7 +23,5 @@ namespace HomeFinish.Application.Order.DTOs
         public decimal SubTotal { get; set; }  // Quantity * UnitPrice
         public string ProductName { get; set; } 
         public string ProductColor { get; set; } 
-        public string ProductImage { get; set; } 
-
     }
 }

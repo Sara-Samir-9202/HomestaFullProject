@@ -13,9 +13,9 @@ namespace HomeFinish.Application.Cart.Queries
         public int CartId { get; set; }
         public string UserId { get; set; } = null!;
 
-        public GetCartByIdQuery()
-        {
-        }
+        //public GetCartByIdQuery()
+        //{
+        //}
 
         public GetCartByIdQuery(int cartId, string userId)
         {

@@ -27,12 +27,30 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
             _cartItemRepository = cartItemRepository;
             _productRepository = productRepository;
         }
-
         public async Task<AddToCartResponseDto> Handle(AddToCartCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                // التحقق من وجود المنتج
+                // 1️⃣ Validate input
+                if (request.Quantity <= 0)
+                {
+                    return new AddToCartResponseDto
+                    {
+                        Success = false,
+                        Message = "Quantity must be greater than zero"
+                    };
+                }
+
+                if (request.ColorId <= 0)
+                {
+                    return new AddToCartResponseDto
+                    {
+                        Success = false,
+                        Message = "ColorId is required"
+                    };
+                }
+
+                // 2️⃣ Get product
                 var product = await _productRepository.GetProductByIdAsync(request.ProductId);
                 if (product == null)
                 {
@@ -43,7 +61,17 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     };
                 }
 
-                // التحقق من توفر الكمية المطلوبة
+                // 3️⃣ Validate color
+                if (!product.Colors.Any(c => c.Id == request.ColorId))
+                {
+                    return new AddToCartResponseDto
+                    {
+                        Success = false,
+                        Message = "Invalid color selected"
+                    };
+                }
+
+                // 4️⃣ Validate stock
                 if (product.Quantity < request.Quantity)
                 {
                     return new AddToCartResponseDto
@@ -53,8 +81,9 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     };
                 }
 
-                // جلب أو إنشاء العربة
+                // 5️⃣ Get or create cart
                 var cart = await _cartRepository.GetCartByUserIdAsync(request.UserId);
+
                 if (cart == null)
                 {
                     await _cartRepository.CreateCartAsync(request.UserId);
@@ -70,14 +99,14 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     };
                 }
 
-                // التحقق من وجود المنتج في العربة
+
+                // 6️⃣ Check existing cart item (same product + same color)
                 var existingCartItem = await _cartItemRepository
-                    .GetCartItemByProductAsync(cart.CartId, request.ProductId);
+                    .GetCartItemAsync(cart.CartId, request.ProductId, request.ColorId);
 
                 if (existingCartItem != null)
                 {
-                    // تحديث الكمية إذا كان المنتج موجوداً
-                   var newQuantity = existingCartItem.Quantity + request.Quantity;
+                    var newQuantity = existingCartItem.Quantity + request.Quantity;
 
                     if (newQuantity > product.Quantity)
                     {
@@ -89,7 +118,6 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     }
 
                     existingCartItem.Quantity = newQuantity;
-                   
                     await _cartItemRepository.UpdateAsync(existingCartItem);
 
                     var totalItems = await GetTotalItemsInCart(cart.CartId);
@@ -102,46 +130,15 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                         TotalItems = totalItems
                     };
                 }
-                var selectedColor = product.Colors
-                .FirstOrDefault(c => c.Id == request.ColorId);
 
-                //if (selectedColor == null)
-                //{
-                //    return new AddToCartResponseDto
-                //    {
-                //        Success = false,
-                //        Message = "Invalid Color Selected"
-                //    };
-                //}
-                if (!product.Colors.Any())
-                {
-                    return new AddToCartResponseDto
-                    {
-                        Success = false,
-                        Message = "Product has no colors loaded"
-                    };
-                }
-
-                if (request.ColorId <= 0)
-                {
-                    return new AddToCartResponseDto
-                    {
-                        Success = false,
-                        Message = "ColorId not provided"
-                    };
-                }
-
-
-                var imageUrl = product.ProductImage.FirstOrDefault()?.ImageUrl ?? "";
-                // إضافة منتج جديد إلى العربة
+                // 7️⃣ Add new cart item
                 var cartItem = new CartItem
                 {
                     CartId = cart.CartId,
                     ProductId = request.ProductId,
-                    Quantity = request.Quantity,
-                    UnitPrice = product.Price,
                     ColorId = request.ColorId,
-                    ProductImageUrl = imageUrl
+                    Quantity = request.Quantity,
+                    UnitPrice = product.Price
                 };
 
                 await _cartItemRepository.AddAsync(cartItem);
@@ -165,6 +162,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                 };
             }
         }
+
 
         private async Task<int> GetTotalItemsInCart(int cartId)
         {

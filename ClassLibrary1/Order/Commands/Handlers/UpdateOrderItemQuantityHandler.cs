@@ -1,4 +1,5 @@
-﻿using HomeFinish.Domain.Entities;
+﻿using HomeFinish.Application.Order.DTOs;
+using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using MediatR;
 
@@ -18,7 +19,7 @@ namespace HomeFinish.Application.Order.Commands.Handlers
         {
             var order = await _orderRepo.GetByIdAsync(request.OrderItemId);
             if (order.Status == OrderStatus.Processing)
-                throw new Exception("Can't update order item after Placing");
+                throw new BusinessException("Can't update order item after Placing");
             var item = await _orderItemRepo.GetByIdAsync(request.OrderItemId);
             if (item == null) return false;
 

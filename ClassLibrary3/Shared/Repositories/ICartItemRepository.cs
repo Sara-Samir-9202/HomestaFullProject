@@ -15,5 +15,6 @@ namespace HomeFinish.Domain.Shared.Repositories
        Task<int> GetCartItemsCountAsync(int cartId);
         Task<bool> ProductExistsInCartAsync(int cartId, int productId);
         Task SaveAsync();
+        Task<CartItem?> GetCartItemAsync(int cartId,int productId,int colorId);
   }
 }

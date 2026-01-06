@@ -19,6 +19,7 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.Carts
                 .Include(c => c.CartItems)
+                    .ThenInclude(ci => ci.Color)
                     .ThenInclude(ci => ci.Product)
                         .ThenInclude(p => p.ProductImage)
                 .FirstOrDefaultAsync(c => c.UserId == userId && !c.IsCheckedOut);
@@ -29,6 +30,7 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.Carts
                 .Include(c => c.CartItems)
+                 .ThenInclude(ci => ci.Color)
                     .ThenInclude(ci => ci.Product)
                         .ThenInclude(p => p.ProductImage)
                 .Include(c => c.CartItems)
@@ -150,6 +152,7 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.Carts
                 .Include(c => c.CartItems)
+                .ThenInclude(ci => ci.Color)
                     .ThenInclude(ci => ci.Product)
                         .ThenInclude(p => p.ProductImage)
                 .FirstOrDefaultAsync(c => c.CartId == id);

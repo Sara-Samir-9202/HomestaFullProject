@@ -48,9 +48,7 @@ namespace HomeFinish.Application.Cart.Queries.Handlers
                     ProductId = ci.ProductId,
                     ProductName = ci.Product?.Name ?? "Unknown",
                     //ProductColor = ci.Product?.Colors ?? "N/A",
-                    ProductColors = ci.Product?.Colors
-                   .Select(c => c.Color)
-                   .ToList() ?? new List<string>(),
+                    ColorName = ci.Color?.Color ?? "Unknown",
 
                     // ProductImageUrl = ci.Product?.ProductImage?.FirstOrDefault()?.ImageUrl,
                     UnitPrice = ci.UnitPrice,

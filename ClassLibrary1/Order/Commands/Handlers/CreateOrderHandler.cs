@@ -19,8 +19,8 @@ namespace HomeFinish.Application.Order.Commands.Handlers
             
             var order = await _orderRepo.GetPendingOrderByUserIdAsync(request.UserId);
 
-            if (order == null)
-                throw new BusinessException("Order not found");
+            if (order == null || !order.OrderItems.Any())
+                throw new BusinessException("Order not found ,Please add products to cart first");
             if (order.PaymentMethod == null)
                 throw new BusinessException("Please complete payment before placing the order");
 

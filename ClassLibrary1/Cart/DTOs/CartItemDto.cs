@@ -5,7 +5,8 @@
           public int CartItemId { get; set; }
           public int ProductId { get; set; }
           public string ProductName { get; set; } = string.Empty;
-          public List<string> ProductColors { get; set; } = new();
+          public int ColorId { get; set; }
+          public string ColorName { get; set; } = string.Empty;
           public decimal UnitPrice { get; set; }
           public int Quantity { get; set; }
           public decimal TotalPrice => UnitPrice * Quantity;

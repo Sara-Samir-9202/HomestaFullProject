@@ -22,12 +22,12 @@ namespace HomeFinish.Application.Order.Commands.Handlers
             _mapper = mapper;
         }
 
-        public async Task<OrderDetailsResponseDto> Handle(CheckoutOrderCommand request,CancellationToken cancellationToken)
+        public async Task<OrderDetailsResponseDto> Handle(CheckoutOrderCommand request, CancellationToken cancellationToken)
         {
             var order = await _orderRepo.GetOrderByIdAsync(request.OrderId);
 
-            if (order == null)
-                throw new BusinessException("Order not found");
+            if (order == null || !order.OrderItems.Any())
+                throw new BusinessException("Order not found ,Please add products to cart first");
             if (order.Phone == null || order.City == null)
                 throw new BusinessException("Shipping information is missing");
 

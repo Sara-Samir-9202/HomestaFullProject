@@ -19,6 +19,7 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.CartItem
                 .Include(ci => ci.Cart)
+                .Include(ci => ci.Color)
                 .Include(ci => ci.Product)
                     .ThenInclude(p => p.ProductImage)
                 .Include(ci => ci.Product)
@@ -39,6 +40,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<List<CartItem>> GetCartItemsByCartIdAsync(int cartId)
         {
             return await _context.CartItem
+
                 .Include(ci => ci.Product)
                     .ThenInclude(p => p.ProductImage)
                 .Include(ci => ci.Product)
@@ -98,6 +100,16 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.CartItem
                 .AnyAsync(ci => ci.CartId == cartId && ci.ProductId == productId);
+        }
+        public async Task<CartItem?> GetCartItemAsync(int cartId,
+        int productId,int colorId)
+        {
+            return await _context.CartItem.Include(ci => ci.Product)
+                    .ThenInclude(p => p.ProductImage)
+                            .FirstOrDefaultAsync(ci =>
+                                ci.CartId == cartId &&
+                                ci.ProductId == productId &&
+                                ci.ColorId == colorId);
         }
     }
 }

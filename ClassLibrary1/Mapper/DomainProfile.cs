@@ -18,7 +18,8 @@ namespace HomeFinish.Application.Mapper
 
             // OrderItems mapping
             CreateMap<OrderItem, OrderItemDetailResponse>()
-             .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name));
+             .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
+             .ForMember(d => d.SubTotal, opt => opt.MapFrom(s => s.Product.Price));
              
 
             CreateMap<Domain.Entities.Product, ProductDTO>()
