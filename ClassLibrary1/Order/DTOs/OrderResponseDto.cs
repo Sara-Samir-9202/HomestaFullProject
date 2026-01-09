@@ -23,10 +23,18 @@ namespace HomeFinish.Application.Order.DTOs
     public class OrderItemResponseDto
     {
         public int ProductId { get; set; }
-        public string ProductName { get; set; } 
-        public decimal Price { get; set; }
+        public string ProductName { get; set; }
+        public decimal OriginalUnitPrice { get; set; }  // $100
+        public int DiscountPercentage { get; set; }     // 10%
+        public decimal DiscountAmountPerUnit => OriginalUnitPrice * DiscountPercentage / 100;//$10
+        public decimal FinalUnitPrice { get; set; }     // $90
+
+        public decimal Subtotal => OriginalUnitPrice * Quantity;           // $100 × 2 = $200
+        public decimal TotalDiscount => DiscountAmountPerUnit * Quantity; // $10 × 2 = $20
+        public decimal Total => FinalUnitPrice * Quantity;                // $90 × 2 = $180
         public int Quantity { get; set; }
         public int StoreId { get; set; }
+        public string ProductColor { get; set; }
         public string StoreName { get; set; }
     }
 

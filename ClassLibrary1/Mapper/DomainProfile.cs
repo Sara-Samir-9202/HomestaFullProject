@@ -14,13 +14,22 @@ namespace HomeFinish.Application.Mapper
 
             // Order details mapping
             CreateMap<Domain.Entities.Order, OrderDetailsResponseDto>()
-             .ForMember(d => d.Items, opt => opt.MapFrom(s => s.OrderItems));
+             .ForMember(d => d.Items, opt => opt.MapFrom(s => s.OrderItems))
+              .ForMember(dest => dest.DatabaseTotal,
+                       opt => opt.MapFrom(src => src.TotalPrice));
 
             // OrderItems mapping
             CreateMap<OrderItem, OrderItemDetailResponse>()
              .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
-             .ForMember(d => d.SubTotal, opt => opt.MapFrom(s => s.Product.Price));
-             
+             .ForMember(d => d.ProductColor, opt => opt.MapFrom(s => s.ProductColor))
+             .ForMember(dest => dest.OriginalUnitPrice,
+                       opt => opt.MapFrom(src => src.OriginalPrice))
+             .ForMember(dest => dest.DiscountPercentage,
+                       opt => opt.MapFrom(src => src.DiscountPercentage))
+             .ForMember(dest => dest.FinalUnitPrice,
+                       opt => opt.MapFrom(src => src.FinalPrice));
+
+
 
             CreateMap<Domain.Entities.Product, ProductDTO>()
                 .ForMember(dest => dest.ProductId,
@@ -47,14 +56,20 @@ namespace HomeFinish.Application.Mapper
                     opt => opt.MapFrom(src => src.ProductId))
                 .ForMember(dest => dest.ProductName,
                     opt => opt.MapFrom(src => src.Product.Name))
-                .ForMember(dest => dest.Price,
-                    opt => opt.MapFrom(src => src.UnitPrice))
+                .ForMember(dest => dest.ProductColor,
+                    opt => opt.MapFrom(src => src.ProductColor))
                 .ForMember(dest => dest.Quantity,
                     opt => opt.MapFrom(src => src.Quantity))
                 .ForMember(dest => dest.StoreId,
                     opt => opt.MapFrom(src => src.Product.StoreId))
                 .ForMember(dest => dest.StoreName,
-                    opt => opt.MapFrom(src => src.Product.Store.Name));
+                    opt => opt.MapFrom(src => src.Product.Store.Name))
+                .ForMember(dest => dest.OriginalUnitPrice,
+                       opt => opt.MapFrom(src => src.OriginalPrice))
+                .ForMember(dest => dest.DiscountPercentage,
+                       opt => opt.MapFrom(src => src.DiscountPercentage))
+                .ForMember(dest => dest.FinalUnitPrice,
+                       opt => opt.MapFrom(src => src.FinalPrice));
         }
     }
 }

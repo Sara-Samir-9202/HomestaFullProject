@@ -29,9 +29,10 @@ namespace HomeFinish.Application.Order.Queries.Handlers
                 order.Items = order.Items
                     .Where(i => i.StoreId == request.StoreId)
                     .ToList();
+                order.TotalPrice = order.Items.Sum(i => i.Total);
             }
 
-            return mappedOrders;
+            return mappedOrders.Where(o => o.Items.Any()).ToList();
 
         }
     }

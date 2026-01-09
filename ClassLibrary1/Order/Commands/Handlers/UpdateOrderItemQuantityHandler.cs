@@ -27,10 +27,10 @@ namespace HomeFinish.Application.Order.Commands.Handlers
 
             item.Quantity = request.Quantity;
 
-             
-            order.TotalPrice = order.OrderItems.Sum(i => i.UnitPrice * i.Quantity);
 
-             _orderRepo.Update(order);
+            order.TotalPrice = order.OrderItems.Sum(i => i.FinalPrice * i.Quantity);
+
+            _orderRepo.Update(order);
             await _orderRepo.SaveAsync();
             return true;
         }
