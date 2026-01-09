@@ -2,13 +2,9 @@
 using HomeFinish.Application.Order.Commands;
 using HomeFinish.Application.Order.DTOs;
 using HomeFinish.Application.Order.Queries;
-using HomeFinish.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace HomeFinish.Presentation.Controllers
 {
@@ -53,13 +49,16 @@ namespace HomeFinish.Presentation.Controllers
             var response = await _mediator.Send(new GetUserOrdersQuery(userId));
             return Ok(response);
         }
+        [Authorize(Roles = "Admin,Seller,User")]
         [HttpGet("OrderDetails")]
         public async Task<IActionResult> GetOrderDetails(int orderId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
-                return Unauthorized("Invalid token"); 
-            var response = await _mediator.Send(new GetOrderDetailsQuery(orderId, userId));
+                return Unauthorized("Invalid token");
+            var userRoles = User.Claims
+            .Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
+            var response = await _mediator.Send(new GetOrderDetailsQuery(orderId, userId,userRoles));
             if (response == null) return NotFound();
             return Ok(response);
         }
@@ -146,6 +145,17 @@ namespace HomeFinish.Presentation.Controllers
                 new DeleteOrderItemCommand { OrderItemId = orderItemId });
             if (!result)
                 return NotFound("Order item not found");
+
+            return Ok("Delete succeeded");
+        }
+        [Authorize(Roles = "Admin,Seller")]
+        [HttpDelete("{orderId}")]
+        public async Task<IActionResult> DeleteOrder(int orderId)
+        {
+            var result = await _mediator.Send(
+                new DeleteOrderCommand { OrderId = orderId });
+            if (!result)
+                return NotFound("Order not found");
 
             return Ok("Delete succeeded");
         }

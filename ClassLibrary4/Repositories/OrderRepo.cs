@@ -30,6 +30,23 @@ namespace HomeFinish.Infrastructure.Repositories
                              .ThenInclude(p => p.ProductImage)
                             .FirstOrDefaultAsync();
         }
+        public async Task<Order?> GetOrderDetailsAsync(int orderId, string userId, bool isAdminOrSeller = false)
+        {
+            var query = _context.Orders
+                .Where(o => o.OrderId == orderId);
+
+            // Only filter by userId if not admin/seller
+            if (!isAdminOrSeller)
+            {
+                query = query.Where(o => o.UserId == userId);
+            }
+
+            return await query
+                .Include(o => o.OrderItems)
+                .ThenInclude(oi => oi.Product)
+                .ThenInclude(p => p.ProductImage)
+                .FirstOrDefaultAsync();
+        }
         public async Task<Order?> GetOrderByIdAsync(int id)
         {
             return await _context.Orders

@@ -16,7 +16,10 @@ namespace HomeFinish.Application.Order.Queries.Handlers
         }
         public async Task<OrderDetailsResponseDto> Handle(GetOrderDetailsQuery request, CancellationToken cancellationToken)
         {
-            var orderDetails = await _orderRepo.GetOrderDetailsAsync(request.OrderId, request.UserId);
+            var isAdminOrSeller = request.UserRoles.Any(r => r == "Admin" || r == "Seller");
+            var orderDetails = await _orderRepo.GetOrderDetailsAsync(request.OrderId, request.UserId,isAdminOrSeller);
+            if (orderDetails == null)
+                return null; 
             var result = _mapper.Map<OrderDetailsResponseDto>(orderDetails);
             return result;
         }

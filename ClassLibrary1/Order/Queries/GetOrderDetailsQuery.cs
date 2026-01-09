@@ -7,10 +7,12 @@ namespace HomeFinish.Application.Order.Queries
     {
         public int OrderId { get; set; }
         public string UserId { get; set; }
-        public GetOrderDetailsQuery(int orderId, string userId)
+        public List<string> UserRoles { get; set; }
+        public GetOrderDetailsQuery(int orderId, string userId, List<string> userRoles)
         {
             OrderId = orderId;
             UserId = userId;
+            UserRoles = userRoles;
         }
     }
 }

@@ -12,6 +12,7 @@ namespace HomeFinish.Domain.Shared.Repositories
         Task<List<Order>> GetAllOrdersAsync();
         Task<Order?> GetPendingOrderByUserIdAsync(string userId);
         Task<Order?> GetOrderByOrderItemId(int cartItemId);
+        Task<Order?> GetOrderDetailsAsync(int orderId, string userId, bool isAdminOrSeller = false);
 
 
     }
