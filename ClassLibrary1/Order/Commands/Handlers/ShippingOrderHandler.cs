@@ -41,16 +41,27 @@ namespace HomeFinish.Application.Order.Commands.Handlers
 
                 foreach (var item in cart.CartItems)
                 {
+                    decimal originalPrice = item.UnitPrice;
+                    int discountPercentage = item.Product?.Discount ?? 0;
+                    decimal discountedPrice = originalPrice;
+                    if (discountPercentage > 0)
+                    {
+                        discountedPrice -= originalPrice * discountPercentage / 100;
+                    }
                     order.OrderItems.Add(new OrderItem
                     {
                         ProductId = item.ProductId,
                         Quantity = item.Quantity,
-                        UnitPrice = item.UnitPrice,
-                        ProductColor = item.Color?.Color
+                        OriginalPrice = originalPrice,
+                        DiscountPercentage = discountPercentage, // 10%
+                        FinalPrice = discountedPrice,             
+                        ProductColor = item.Color?.Color,
+
+                       
                     });
                 }
 
-                order.TotalPrice = cart.CartItems.Sum(ci => ci.FinalPrice * ci.Quantity);
+                order.TotalPrice = order.OrderItems.Sum(oi => oi.FinalPrice * oi.Quantity);
                 await _orderRepo.AddAsync(order);
             }
 

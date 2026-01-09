@@ -21,7 +21,14 @@ namespace HomeFinish.Application.Order.Queries.Handlers
             if (orderDetails == null)
                 return null; 
             var result = _mapper.Map<OrderDetailsResponseDto>(orderDetails);
+            if (result.OrderTotal != result.DatabaseTotal)
+            {
+                // recalculate
+                result.DatabaseTotal = result.OrderTotal;
+            }
             return result;
         }
     }
+
+
 }
