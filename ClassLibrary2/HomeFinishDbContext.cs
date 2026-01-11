@@ -34,6 +34,24 @@ namespace HomeFinish.DataAccess
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            builder.Entity<Review>()
+                .HasOne(r => r.User)
+                .WithMany(u => u.Reviews)
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Review>()
+                .HasOne(r => r.Product)
+                .WithMany(p => p.Reviews)
+                .HasForeignKey(r => r.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<Review>()
+                .HasOne(r => r.Store)
+                .WithMany(s => s.Reviews)
+                .HasForeignKey(r => r.StoreId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             // CartItem → Product
             builder.Entity<CartItem>()
                 .HasOne(ci => ci.Product)

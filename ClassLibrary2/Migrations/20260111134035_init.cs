@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace HomeFinish.DataAccess.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial_Creatte : Migration
+    public partial class init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -484,10 +484,13 @@ namespace HomeFinish.DataAccess.Migrations
                     Comment = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Rating = table.Column<int>(type: "int", maxLength: 1000, nullable: false),
                     ReviewDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     ProductId = table.Column<int>(type: "int", nullable: false),
                     StoreId = table.Column<int>(type: "int", nullable: false),
                     ProductId1 = table.Column<int>(type: "int", nullable: true),
+                    StoreId1 = table.Column<int>(type: "int", nullable: true),
                     UserId1 = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
@@ -521,6 +524,11 @@ namespace HomeFinish.DataAccess.Migrations
                         principalTable: "Stores",
                         principalColumn: "StoreId",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Review_Stores_StoreId1",
+                        column: x => x.StoreId1,
+                        principalTable: "Stores",
+                        principalColumn: "StoreId");
                 });
 
             migrationBuilder.CreateTable(
@@ -550,13 +558,13 @@ namespace HomeFinish.DataAccess.Migrations
                         column: x => x.ColorId,
                         principalTable: "ColorProduct",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_CartItem_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
                         principalColumn: "ProductId",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
@@ -684,6 +692,11 @@ namespace HomeFinish.DataAccess.Migrations
                 name: "IX_Review_StoreId",
                 table: "Review",
                 column: "StoreId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Review_StoreId1",
+                table: "Review",
+                column: "StoreId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Review_UserId",

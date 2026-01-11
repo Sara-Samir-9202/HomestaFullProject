@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HomeFinish.DataAccess.Migrations
 {
     [DbContext(typeof(HomeFinishDbContext))]
-    [Migration("20260109182750_Initial_Creatte")]
-    partial class Initial_Creatte
+    [Migration("20260111134035_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -389,6 +389,12 @@ namespace HomeFinish.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
@@ -405,6 +411,9 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("StoreId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("StoreId1")
+                        .HasColumnType("int");
+
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
@@ -418,6 +427,8 @@ namespace HomeFinish.DataAccess.Migrations
                     b.HasIndex("ProductId1");
 
                     b.HasIndex("StoreId");
+
+                    b.HasIndex("StoreId1");
 
                     b.HasIndex("UserId");
 
@@ -915,6 +926,10 @@ namespace HomeFinish.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HomeFinish.Domain.Entities.Store", null)
+                        .WithMany("Reviews")
+                        .HasForeignKey("StoreId1");
+
                     b.HasOne("HomeFinish.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -1053,6 +1068,8 @@ namespace HomeFinish.DataAccess.Migrations
             modelBuilder.Entity("HomeFinish.Domain.Entities.Store", b =>
                 {
                     b.Navigation("Products");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("StoreLocations");
                 });

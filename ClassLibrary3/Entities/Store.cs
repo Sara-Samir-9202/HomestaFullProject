@@ -39,6 +39,8 @@ namespace HomeFinish.Domain.Entities
 
         // ✅ Products (One Store -> Many Products)
         public ICollection<Product> Products { get; set; } = new List<Product>();
+        public ICollection<Review> Reviews { get; set; } = new List<Review>();
+
         public ICollection<StoreLocation> StoreLocations { get; set; } = new List<StoreLocation>();
     }
 }

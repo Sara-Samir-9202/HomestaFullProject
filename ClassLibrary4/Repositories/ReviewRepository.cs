@@ -18,14 +18,18 @@ namespace HomeFinish.Infrastructure.Repositories
             _dbSet = _context.Set<Review>();
         }
 
+
         public async Task<IEnumerable<Review>> GetAllAsync()
         {
-            return await _dbSet.ToListAsync();
+            return await _dbSet
+                .Where(r => !r.IsDeleted)
+                .ToListAsync();
         }
 
         public async Task<Review?> GetByIdAsync(int id)
         {
-            return await _dbSet.FindAsync(id);
+            return await _dbSet
+                .FirstOrDefaultAsync(r => r.ReviewId == id && !r.IsDeleted);
         }
 
         public async Task AddAsync(Review entity)
@@ -40,8 +44,15 @@ namespace HomeFinish.Infrastructure.Repositories
 
         public void Delete(Review entity)
         {
-            _dbSet.Remove(entity);
+            if (entity.IsDeleted)
+                return;
+
+            entity.IsDeleted = true;
+            entity.DeletedAt = DateTime.UtcNow;
+
+            _dbSet.Update(entity);
         }
+
 
         public async Task SaveAsync()
         {
@@ -54,12 +65,13 @@ namespace HomeFinish.Infrastructure.Repositories
                 .Include(r => r.User)
                 .Include(r => r.Product)
                 .Include(r => r.Store)
-                .FirstOrDefaultAsync(r => r.ReviewId == id);
+                .FirstOrDefaultAsync(r => r.ReviewId == id && !r.IsDeleted);
         }
 
         public async Task<IEnumerable<Review>> GetAllWithIncludesAsync()
         {
             return await _dbSet
+                .Where(r => !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
                 .Include(r => r.Store)
@@ -69,7 +81,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<IEnumerable<Review>> GetByProductIdAsync(int productId)
         {
             return await _dbSet
-                .Where(r => r.ProductId == productId)
+                .Where(r => r.ProductId == productId && !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
                 .Include(r => r.Store)
@@ -79,7 +91,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<IEnumerable<Review>> GetByStoreIdAsync(int storeId)
         {
             return await _dbSet
-                .Where(r => r.StoreId == storeId)
+                .Where(r => r.StoreId == storeId && !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
                 .Include(r => r.Store)
@@ -89,7 +101,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<IEnumerable<Review>> GetByUserIdAsync(string userId)
         {
             return await _dbSet
-                .Where(r => r.UserId == userId)
+                .Where(r => r.UserId == userId && !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
                 .Include(r => r.Store)
