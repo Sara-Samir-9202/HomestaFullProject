@@ -3,34 +3,71 @@ using HomeFinish.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using HomeFinish.Domain.Shared.Repositories;
 
-
-
-
-
 namespace HomeFinish.Infrastructure.Repositories
 {
-    public class SubCategoryRepository : GenericRepository<SubCategory> , ISubCategoryRepository
+    public class SubCategoryRepository : ISubCategoryRepository
     {
+        protected readonly HomeFinishDbContext _context;
+        protected readonly DbSet<SubCategory> _dbSet;
 
-    
-        public SubCategoryRepository(HomeFinishDbContext context) : base(context)
+        public SubCategoryRepository(HomeFinishDbContext context)
         {
+            _context = context;
+            _dbSet = _context.Set<SubCategory>();
         }
-        public async Task<IEnumerable<SubCategory>> GetSubCategoryByCategoryIdAsync(int CategoryId)
+
+        public async Task AddAsync(SubCategory entity)
+        {
+            await _dbSet.AddAsync(entity);
+        }
+
+        // 🔴 Soft Delete
+        public void Delete(SubCategory entity)
+        {
+            entity.IsDeleted = true;
+            entity.DeletedAt = DateTime.UtcNow;
+            _dbSet.Update(entity);
+        }
+
+        public async Task<IEnumerable<SubCategory>> GetAllAsync()
         {
             return await _context.SubCategories
-               .Where(sc => sc.CategoryId == CategoryId)
-               .ToListAsync();
+                .Where(sc => !sc.IsDeleted)
+                .ToListAsync();
         }
-        public async Task<IEnumerable<SubCategory>> GetSubCategoryByProductIdAsync(int ProductId)
+
+        public async Task<SubCategory> GetByIdAsync(int id)
         {
             return await _context.SubCategories
-               .Include(sc => sc.Products)
-               .Where(sc => sc.Products.Any(p => p.ProductId == ProductId))
-               .ToListAsync();
+                .Where(sc => sc.SubCategoryId == id && !sc.IsDeleted)
+                .FirstOrDefaultAsync();
         }
 
+        public async Task<IEnumerable<SubCategory>> GetSubCategoryByCategoryIdAsync(int categoryId)
+        {
+            return await _context.SubCategories
+                .Where(sc => sc.CategoryId == categoryId && !sc.IsDeleted)
+                .ToListAsync();
+        }
 
+        public async Task<IEnumerable<SubCategory>> GetSubCategoryByProductIdAsync(int productId)
+        {
+            return await _context.SubCategories
+                .Include(sc => sc.Products)
+                .Where(sc => !sc.IsDeleted &&
+                             sc.Products.Any(p => p.ProductId == productId))
+                .ToListAsync();
+        }
 
+        public void Update(SubCategory entity)
+        {
+            _dbSet.Update(entity);
+        }
+
+        public async Task SaveAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
     }
 }
+

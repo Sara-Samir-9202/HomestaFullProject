@@ -3,28 +3,91 @@ using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using Microsoft.EntityFrameworkCore;
 
+using HomeFinish.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace HomeFinish.Infrastructure.Repositories
 {
-    public class CategoryRepository : GenericRepository<Category>, ICategoryRepository
+    public class CategoryRepository : ICategoryRepository
     {
-        public CategoryRepository(HomeFinishDbContext context) : base(context)
-        { }
+        protected readonly HomeFinishDbContext _context;
+        protected readonly DbSet<Category> _dbSet;
+
+        public CategoryRepository(HomeFinishDbContext context)
+        {
+            _context = context;
+            _dbSet = _context.Set<Category>();
+        }
+
+    
         public async Task<List<Category>> SearchAsync(string keyword)
         {
             return await _context.Categories
-                .Where(c => c.Name.Contains(keyword))
+                .Where(c => !c.IsDeleted && c.Name.Contains(keyword))
                 .ToListAsync();
         }
+
         public async Task<Category> GetCategoryBySubCategoryIdAsync(int subCategoryId)
         {
             return await _context.Categories
-             .Include(c => c.SubCategories) 
-                .Where(c => c.SubCategories.Any(sc => sc.SubCategoryId == subCategoryId))
+                .Include(c => c.SubCategories)
+                .Where(c => !c.IsDeleted && c.SubCategories.Any(sc => sc.SubCategoryId == subCategoryId))
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<Category> GetByIdAsync(int id)
+        {
+            return await _context.Categories
+                .Where(c => c.CategoryId == id && !c.IsDeleted)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<IEnumerable<Category>> GetAllAsync()
+        {
+            return await _context.Categories
+                .Where(c => !c.IsDeleted)
+                .ToListAsync();
+        }
+
+        public async Task AddAsync(Category entity)
+        {
+            await _dbSet.AddAsync(entity);
+        }
+
+        public void Update(Category entity)
+        {
+            _dbSet.Update(entity);
+        }
+
+       
+        public async Task DeleteAsync(int id)
+        {
+            var category = await _context.Categories.FindAsync(id);
+            if (category != null && !category.IsDeleted)
+            {
+                category.IsDeleted = true;
+                category.DeletedAt = DateTime.UtcNow;
+                _dbSet.Update(category);
+            }
+        }
+
+        public async Task SaveAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
+
+        public void Delete(Category entity)
+        {
+            if (entity.IsDeleted)
+                return;
+
+            entity.IsDeleted = true;
+            entity.DeletedAt = DateTime.UtcNow;
+
+            _dbSet.Update(entity);
+        }
     }
 }
-    
+
+
 

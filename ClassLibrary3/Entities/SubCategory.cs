@@ -8,6 +8,8 @@ namespace HomeFinish.Domain.Entities
         public string Name { get; set; }= string.Empty;
         public decimal Price { get; set; }
         public string? ImagePath { get; set; }
+        public bool IsDeleted { get; set; }
+        public DateTime? DeletedAt { get; set; }
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
