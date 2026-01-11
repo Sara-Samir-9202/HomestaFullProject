@@ -31,7 +31,7 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.Categories
                 .Include(c => c.SubCategories)
-                .Where(c => !c.IsDeleted && c.SubCategories.Any(sc => sc.SubCategoryId == subCategoryId))
+                .Where(c => !c.IsDeleted && c.SubCategories.Any(sc => sc.SubCategoryId == subCategoryId && !sc.IsDeleted))
                 .FirstOrDefaultAsync();
         }
 
