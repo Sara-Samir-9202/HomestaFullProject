@@ -3,9 +3,6 @@ using HomeFinish.Domain.Entities;
 using HomeFinish.Domain.Shared.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-using HomeFinish.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
-
 namespace HomeFinish.Infrastructure.Repositories
 {
     public class CategoryRepository : ICategoryRepository
