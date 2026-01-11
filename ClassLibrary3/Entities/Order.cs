@@ -32,8 +32,8 @@
         public string? ZipCode { get; set; }
         public string? FirstName { get; set; }
         public string? LastName { get; set; }         
-        public string? Email { get; set; } 
-        public bool IsDeleted { get; set; } 
+        public string? Email { get; set; }
+        public bool IsDeleted { get; set; } = false;
         public DateTime? DeletedAt { get; set; } 
 
         public paymentMethod? PaymentMethod { get; set; }
