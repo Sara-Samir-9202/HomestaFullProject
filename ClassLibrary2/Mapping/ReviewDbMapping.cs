@@ -8,28 +8,28 @@ namespace HomeFinish.DataAccess.Mapping
     {
         public void Configure(EntityTypeBuilder<Review> builder)
         {
-            builder.ToTable("Review").HasKey(x => x.ReviewId);
-            
+            builder.ToTable("Reviews");
+            builder.HasKey(x => x.ReviewId);
+
             builder.Property(x => x.Comment).IsRequired();
-            builder.Property(x => x.Rating).HasMaxLength(1000);
+            builder.Property(x => x.Rating);
             builder.Property(x => x.ReviewDate).IsRequired();
-         
-            builder.HasOne(x => x.User)
-                .WithMany()
-                .HasForeignKey(x => x.UserId)
+
+            builder.HasOne(r => r.User)
+                .WithMany(u => u.Reviews)
+                .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Product)
-                .WithMany()
-                .HasForeignKey(x => x.ProductId)
+            builder.HasOne(r => r.Product)
+                .WithMany(p => p.Reviews)
+                .HasForeignKey(r => r.ProductId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasOne(x => x.Store)
-               .WithMany()
-               .HasForeignKey(x => x.StoreId)
-               .OnDelete(DeleteBehavior.Restrict);
-
-
+            builder.HasOne(r => r.Store)
+                .WithMany() // أو .WithMany(s => s.Reviews) لو أضفتيها
+                .HasForeignKey(r => r.StoreId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
+
     }
 }

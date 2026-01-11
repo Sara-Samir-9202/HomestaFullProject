@@ -166,6 +166,7 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("UserId")
@@ -195,12 +196,14 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("FinalPrice")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
                     b.Property<decimal>("OriginalPrice")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("ProductColor")
@@ -236,6 +239,7 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("PackageId");
@@ -297,6 +301,7 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Quantity")
@@ -395,11 +400,7 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("ProductId1")
-                        .HasColumnType("int");
-
                     b.Property<int>("Rating")
-                        .HasMaxLength(1000)
                         .HasColumnType("int");
 
                     b.Property<DateTime>("ReviewDate")
@@ -408,30 +409,18 @@ namespace HomeFinish.DataAccess.Migrations
                     b.Property<int>("StoreId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("StoreId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("UserId1")
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("ReviewId");
 
                     b.HasIndex("ProductId");
 
-                    b.HasIndex("ProductId1");
-
                     b.HasIndex("StoreId");
-
-                    b.HasIndex("StoreId1");
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("UserId1");
-
-                    b.ToTable("Review", (string)null);
+                    b.ToTable("Reviews", (string)null);
                 });
 
             modelBuilder.Entity("HomeFinish.Domain.Entities.Store", b =>
@@ -541,6 +530,7 @@ namespace HomeFinish.DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("SubCategoryId");
@@ -794,7 +784,7 @@ namespace HomeFinish.DataAccess.Migrations
                     b.HasOne("HomeFinish.Domain.Entities.ColorProduct", "Color")
                         .WithMany()
                         .HasForeignKey("ColorId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
                         .WithMany("CartItems")
@@ -908,14 +898,10 @@ namespace HomeFinish.DataAccess.Migrations
             modelBuilder.Entity("HomeFinish.Domain.Entities.Review", b =>
                 {
                     b.HasOne("HomeFinish.Domain.Entities.Product", "Product")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("HomeFinish.Domain.Entities.Product", null)
-                        .WithMany("Reviews")
-                        .HasForeignKey("ProductId1");
 
                     b.HasOne("HomeFinish.Domain.Entities.Store", "Store")
                         .WithMany()
@@ -923,18 +909,10 @@ namespace HomeFinish.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("HomeFinish.Domain.Entities.Store", null)
-                        .WithMany("Reviews")
-                        .HasForeignKey("StoreId1");
-
                     b.HasOne("HomeFinish.Domain.Entities.User", "User")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("HomeFinish.Domain.Entities.User", null)
-                        .WithMany("Reviews")
-                        .HasForeignKey("UserId1");
 
                     b.Navigation("Product");
 
@@ -1065,8 +1043,6 @@ namespace HomeFinish.DataAccess.Migrations
             modelBuilder.Entity("HomeFinish.Domain.Entities.Store", b =>
                 {
                     b.Navigation("Products");
-
-                    b.Navigation("Reviews");
 
                     b.Navigation("StoreLocations");
                 });
