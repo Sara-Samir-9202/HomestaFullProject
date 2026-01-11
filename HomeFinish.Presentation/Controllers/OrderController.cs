@@ -157,7 +157,7 @@ namespace HomeFinish.Presentation.Controllers
             if (!result)
                 return NotFound("Order not found");
 
-            return Ok("Delete succeeded");
+            return Ok("Soft Delete succeeded");
         }
     }
 
