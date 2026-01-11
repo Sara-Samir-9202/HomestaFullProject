@@ -21,6 +21,7 @@ namespace HomeFinish.Application.Mapper
             // OrderItems mapping
             CreateMap<OrderItem, OrderItemDetailResponse>()
              .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
+             .ForMember(d => d.ProductId, opt => opt.MapFrom(s => s.Product.ProductId))
              .ForMember(d => d.ProductColor, opt => opt.MapFrom(s => s.ProductColor))
              .ForMember(dest => dest.OriginalUnitPrice,
                        opt => opt.MapFrom(src => src.OriginalPrice))

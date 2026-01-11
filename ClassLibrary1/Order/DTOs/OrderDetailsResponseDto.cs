@@ -39,6 +39,7 @@ namespace HomeFinish.Application.Order.DTOs
         public decimal TotalDiscount => DiscountAmountPerUnit * Quantity; // $10 × 2 = $20
         public decimal Total => FinalUnitPrice * Quantity;                // $90 × 2 = $180
         public string ProductName { get; set; } 
+        public int ProductId { get; set; } 
         public string ProductColor { get; set; } 
     }
 }
