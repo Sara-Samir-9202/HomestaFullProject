@@ -19,9 +19,14 @@ namespace HomeFinish.Application.Order.Commands.Handlers
             var order = await _orderRepo.GetOrderByIdAsync(request.OrderId);
             if (order == null) return false;
 
-            _orderRepo.Delete(order);
-            await _orderRepo.SaveAsync();
-            return true;
+            bool isDeleted = await _orderRepo.DeleteAsync(order.OrderId);
+            if(isDeleted)
+            {
+                await _orderRepo.SaveAsync();
+                return true;
+            }
+            return false;
+                
         }
     }
 }
