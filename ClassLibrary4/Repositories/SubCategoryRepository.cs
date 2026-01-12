@@ -21,11 +21,27 @@ namespace HomeFinish.Infrastructure.Repositories
             await _dbSet.AddAsync(entity);
         }
 
-        // 🔴 Soft Delete
+
         public void Delete(SubCategory entity)
         {
+            if (entity.IsDeleted)
+                return;
+
             entity.IsDeleted = true;
             entity.DeletedAt = DateTime.UtcNow;
+
+            if (entity.Products != null)
+            {
+                foreach (var product in entity.Products)
+                {
+                    if (!product.IsDeleted)
+                    {
+                        product.IsDeleted = true;
+                        product.DeletedAt = DateTime.UtcNow;
+                    }
+                }
+            }
+
             _dbSet.Update(entity);
         }
 

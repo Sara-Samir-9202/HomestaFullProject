@@ -177,11 +177,23 @@ namespace HomeFinish.Infrastructure.Repositories
 
         public void Delete(Product entity)
         {
-            if (entity.Category.IsDeleted || entity.SubCategory.IsDeleted)
-                throw new Exception("Cannot delete product related to deleted category or subcategory");
+            if (entity.IsDeleted)
+                return;
 
             entity.IsDeleted = true;
             entity.DeletedAt = DateTime.UtcNow;
+
+            if (entity.Reviews != null)
+            {
+                foreach (var review in entity.Reviews)
+                {
+                    if (!review.IsDeleted)
+                    {
+                        review.IsDeleted = true;
+                        review.DeletedAt = DateTime.UtcNow;
+                    }
+                }
+            }
 
             foreach (var img in entity.ProductImage)
             {
@@ -189,9 +201,11 @@ namespace HomeFinish.Infrastructure.Repositories
                 img.DeletedAt = DateTime.UtcNow;
             }
 
+
             _dbSet.Update(entity);
         }
 
+    
         public async Task SaveAsync()
         {
             await _context.SaveChangesAsync();

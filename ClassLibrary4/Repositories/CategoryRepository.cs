@@ -36,15 +36,19 @@ namespace HomeFinish.Infrastructure.Repositories
         {
             return await _context.Categories
                 .Where(c => c.CategoryId == id && !c.IsDeleted)
+                .Include(c => c.SubCategories.Where(sc => !sc.IsDeleted))
                 .FirstOrDefaultAsync();
         }
+
 
         public async Task<IEnumerable<Category>> GetAllAsync()
         {
             return await _context.Categories
                 .Where(c => !c.IsDeleted)
+                .Include(c => c.SubCategories.Where(sc => !sc.IsDeleted))
                 .ToListAsync();
         }
+
 
         public async Task AddAsync(Category entity)
         {
@@ -56,17 +60,31 @@ namespace HomeFinish.Infrastructure.Repositories
             _dbSet.Update(entity);
         }
 
-       
+
         public async Task DeleteAsync(int id)
         {
-            var category = await _context.Categories.FindAsync(id);
-            if (category != null && !category.IsDeleted)
+            var category = await _context.Categories
+                .Include(c => c.SubCategories)
+                .FirstOrDefaultAsync(c => c.CategoryId == id);
+
+            if (category == null || category.IsDeleted)
+                return;
+
+            category.IsDeleted = true;
+            category.DeletedAt = DateTime.UtcNow;
+
+            foreach (var sub in category.SubCategories)
             {
-                category.IsDeleted = true;
-                category.DeletedAt = DateTime.UtcNow;
-                _dbSet.Update(category);
+                if (!sub.IsDeleted)
+                {
+                    sub.IsDeleted = true;
+                    sub.DeletedAt = DateTime.UtcNow;
+                }
             }
+
+            _dbSet.Update(category);
         }
+
 
         public async Task SaveAsync()
         {
@@ -81,8 +99,21 @@ namespace HomeFinish.Infrastructure.Repositories
             entity.IsDeleted = true;
             entity.DeletedAt = DateTime.UtcNow;
 
+            if (entity.SubCategories != null)
+            {
+                foreach (var sub in entity.SubCategories)
+                {
+                    if (!sub.IsDeleted)
+                    {
+                        sub.IsDeleted = true;
+                        sub.DeletedAt = DateTime.UtcNow;
+                    }
+                }
+            }
+
             _dbSet.Update(entity);
         }
+
     }
 }
 

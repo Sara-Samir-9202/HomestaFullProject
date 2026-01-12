@@ -1,6 +1,7 @@
 ﻿using HomeFinish.Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
 
 namespace HomeFinish.DataAccess
 {
@@ -35,6 +36,11 @@ namespace HomeFinish.DataAccess
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<Category>().HasQueryFilter(c => !c.IsDeleted);
+            builder.Entity<SubCategory>().HasQueryFilter(sc => !sc.IsDeleted);
+            builder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
+            builder.Entity<Review>().HasQueryFilter(r => !r.IsDeleted);
 
             builder.Entity<CartItem>()
                 .HasOne(ci => ci.Product)
