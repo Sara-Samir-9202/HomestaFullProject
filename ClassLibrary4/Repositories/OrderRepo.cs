@@ -15,16 +15,17 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<List<Order>> GetAllByUserIdAsync(string userId)
         {
             return await _context.Orders
+                    .IgnoreQueryFilters()
                     .Where(o => o.UserId == userId && !o.IsDeleted)
                          .Include(o => o.OrderItems)
                          .ThenInclude(oi => oi.Product)
                          .ThenInclude(p => p.ProductImage)
-                         .Where(o => o.UserId == userId)
                          .ToListAsync();
         }
         public async Task<Order?> GetOrderDetailsAsync(int orderId, string userId)
         {
             return await _context.Orders
+                            .IgnoreQueryFilters()
                             .Where(o => o.OrderId == orderId && o.UserId == userId && !o.IsDeleted)
                              .Include(o => o.OrderItems)
                             .ThenInclude(oi => oi.Product)
@@ -34,6 +35,7 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<Order?> GetOrderDetailsAsync(int orderId, string userId, bool isAdminOrSeller = false)
         {
             var query = _context.Orders
+                .IgnoreQueryFilters()
                 .Where(o => o.OrderId == orderId && !o.IsDeleted);
 
             // Only filter by userId if not admin/seller
@@ -51,10 +53,11 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<Order?> GetOrderByIdAsync(int id)
         {
             return await _context.Orders
+                .IgnoreQueryFilters()
                 .Where(o => o.OrderId == id && !o.IsDeleted)
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.Product)
-                .FirstOrDefaultAsync(o => o.OrderId == id);
+                .FirstOrDefaultAsync();
         }
         public async Task<Order?> GetPendingOrderByUserIdAsync(string userId)
         {
@@ -69,17 +72,19 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<List<Order>> GetOrdersByStoreIdAsync(int storeId)
         {
             return await _context.Orders
+                 .IgnoreQueryFilters()
                  .Where(o => !o.IsDeleted)
                    .Include(o => o.OrderItems)
                    .ThenInclude(oi => oi.Product)
                    .ThenInclude(p => p.Store)
                    .Where(o => o.OrderItems
-                       .Any(oi => oi.Product.StoreId == storeId))
+                       .Any(oi => oi.Product != null && oi.Product.StoreId == storeId))
                       .ToListAsync();
         }
         public async Task<List<Order>> GetAllOrdersAsync()
         {
             return await _context.Orders
+                 .IgnoreQueryFilters()
                  .Where(o => !o.IsDeleted)
                    .Include(o => o.OrderItems)
                    .ThenInclude(oi => oi.Product)

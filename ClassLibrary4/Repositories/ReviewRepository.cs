@@ -22,14 +22,29 @@ namespace HomeFinish.Infrastructure.Repositories
         public async Task<IEnumerable<Review>> GetAllAsync()
         {
             return await _dbSet
-                .Where(r => !r.IsDeleted)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
+                .Where(r => !r.IsDeleted && 
+                           r.Product != null && 
+                           r.Product.Category != null && 
+                           r.Product.SubCategory != null)
                 .ToListAsync();
         }
 
         public async Task<Review?> GetByIdAsync(int id)
         {
             return await _dbSet
-                .FirstOrDefaultAsync(r => r.ReviewId == id && !r.IsDeleted);
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
+                .FirstOrDefaultAsync(r => r.ReviewId == id && 
+                                        !r.IsDeleted && 
+                                        r.Product != null && 
+                                        r.Product.Category != null && 
+                                        r.Product.SubCategory != null);
         }
 
         public async Task AddAsync(Review entity)
@@ -64,47 +79,81 @@ namespace HomeFinish.Infrastructure.Repositories
             return await _dbSet
                 .Include(r => r.User)
                 .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
                 .Include(r => r.Store)
-                .FirstOrDefaultAsync(r => r.ReviewId == id && !r.IsDeleted);
+                .FirstOrDefaultAsync(r => r.ReviewId == id && 
+                                        !r.IsDeleted && 
+                                        r.Product != null && 
+                                        r.Product.Category != null && 
+                                        r.Product.SubCategory != null);
         }
 
         public async Task<IEnumerable<Review>> GetAllWithIncludesAsync()
         {
             return await _dbSet
-                .Where(r => !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
                 .Include(r => r.Store)
+                .Where(r => !r.IsDeleted && 
+                           r.Product != null && 
+                           r.Product.Category != null && 
+                           r.Product.SubCategory != null)
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<Review>> GetByProductIdAsync(int productId)
         {
             return await _dbSet
-                .Where(r => r.ProductId == productId && !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
                 .Include(r => r.Store)
+                .Where(r => r.ProductId == productId && 
+                           !r.IsDeleted && 
+                           r.Product != null && 
+                           r.Product.Category != null && 
+                           r.Product.SubCategory != null)
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<Review>> GetByStoreIdAsync(int storeId)
         {
             return await _dbSet
-                .Where(r => r.StoreId == storeId && !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
                 .Include(r => r.Store)
+                .Where(r => r.StoreId == storeId && 
+                           !r.IsDeleted && 
+                           r.Product != null && 
+                           r.Product.Category != null && 
+                           r.Product.SubCategory != null)
                 .ToListAsync();
         }
 
         public async Task<IEnumerable<Review>> GetByUserIdAsync(string userId)
         {
             return await _dbSet
-                .Where(r => r.UserId == userId && !r.IsDeleted)
                 .Include(r => r.User)
                 .Include(r => r.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(r => r.Product)
+                    .ThenInclude(p => p.SubCategory)
                 .Include(r => r.Store)
+                .Where(r => r.UserId == userId && 
+                           !r.IsDeleted && 
+                           r.Product != null && 
+                           r.Product.Category != null && 
+                           r.Product.SubCategory != null)
                 .ToListAsync();
         }
 
