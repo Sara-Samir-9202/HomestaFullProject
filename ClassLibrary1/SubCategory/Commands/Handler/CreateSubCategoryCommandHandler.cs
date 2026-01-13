@@ -14,15 +14,18 @@ namespace HomeFinish.Application.SubCategory.Commands.Handler
         : IRequestHandler<CreateSubCategoryCommand, SubCategoryResponseDto>
     {
         private readonly ISubCategoryRepository _subCategoryRepository;
+        private readonly ICategoryRepository _categoryRepository;
         private readonly IMapper _mapper;
         private readonly IFileStorageService _fileStorage;
 
         public CreateSubCategoryCommandHandler(
             ISubCategoryRepository subCategoryRepository,
+            ICategoryRepository categoryRepository,
             IMapper mapper,
             IFileStorageService fileStorage)
         {
             _subCategoryRepository = subCategoryRepository;
+            _categoryRepository = categoryRepository;
             _mapper = mapper;
             _fileStorage = fileStorage;
         }
@@ -31,6 +34,13 @@ namespace HomeFinish.Application.SubCategory.Commands.Handler
             CreateSubCategoryCommand request,
             CancellationToken cancellationToken)
         {
+            // 0️⃣ Validate Category
+            var category = await _categoryRepository.GetByIdAsync(request.Dto.CategoryId);
+            if (category == null)
+            {
+                 throw new KeyNotFoundException($"Category with ID {request.Dto.CategoryId} not found or is deleted.");
+            }
+
             // 1️⃣ Map DTO → Entity
             var subCategoryEntity = _mapper.Map<HomeFinish.Domain.Entities.SubCategory>(request.Dto);
 

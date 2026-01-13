@@ -31,24 +31,33 @@ namespace HomeFinish.Application.SubCategory.Commands.Handler
             UpdateSubCategoryCommand request,
             CancellationToken cancellationToken)
         {
-            // 1️⃣ Map DTO → Entity
-            var subCategoryEntity = _mapper.Map<HomeFinish.Domain.Entities.SubCategory>(request.Dto);
+            // 1️⃣ Fetch existing entity
+            var existingSubCategory = await _subCategoryRepository.GetByIdAsync(request.Dto.Id);
+            
+            if (existingSubCategory == null)
+            {
+                throw new KeyNotFoundException($"SubCategory with ID {request.Dto.Id} not found or is deleted.");
+            }
 
-            // 2️⃣ حفظ الصورة لو موجودة
+            // 2️⃣ Update properties (Name and Price only)
+            existingSubCategory.Name = request.Dto.Name;
+            existingSubCategory.Price = request.Dto.Price;
+
+            // 3️⃣ Save image if provided
             if (request.Dto.ImageBytes != null && request.Dto.ImageExtension != null)
             {
-                subCategoryEntity.ImagePath = await _fileStorage.SaveFileAsync(
+                existingSubCategory.ImagePath = await _fileStorage.SaveFileAsync(
                     request.Dto.ImageBytes,
                     request.Dto.ImageExtension
                 );
             }
 
-            // 3️⃣ Save في الداتابيز
-           _subCategoryRepository.Update(subCategoryEntity);
+            // 4️⃣ Save to Database
+            _subCategoryRepository.Update(existingSubCategory);
             await _subCategoryRepository.SaveAsync();
 
-            // 4️⃣ رجوع Response DTO
-            return _mapper.Map<SubCategoryResponseDto>(subCategoryEntity);
+            // 5️⃣ Return Response DTO
+            return _mapper.Map<SubCategoryResponseDto>(existingSubCategory);
         }
     }
 }
