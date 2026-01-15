@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace HomeFinish.Application.SubCategory.Dtos
+{
+    public class SubCategoryCreateDto
+    {
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public byte[]? ImageBytes { get; set; }
+        public string? ImageExtension { get; set; }
+        public int CategoryId { get; set; }
+        
+
+    }
+}
