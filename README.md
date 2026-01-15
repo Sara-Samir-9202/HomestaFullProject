@@ -9,7 +9,8 @@ To maintain a clean and modular workflow, this project is divided into specializ
 | Branch | Description | Tech Stack |
 | :--- | :--- | :--- |
 | **`main`** | Central documentation, project coordination, and orchestration. | Markdown, Configs |
-| **`frontend`** | The client-side web application for customers and admins. | React.js / Next.js / Vite |
+| **`frontend`** | The client-side web application for customers and sellers  and admins. | React.js / Next.js / Vite |
+| **`mobile`** | The client-side flutter mobile application for customers and sellers  and admins. | Flutter |
 | **`backend`** | The server-side API handling business logic and databases. | ASP.NET Core (C#) / SQL Server |
 | **`ui/ux`** | Design assets, prototyping, and style guides. | Figma / CSS / Design Systems |
 | **`ai`** | Artificial Intelligence modules (recommendations, chatbots, etc.). | Python / ML Models |
