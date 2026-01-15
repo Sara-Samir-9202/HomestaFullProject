@@ -170,7 +170,7 @@ git checkout ai
 
 For any questions, feedback, or support, please reach out to the development team:
 
-- **Email**: [HomestaTeam@gmail.com](mailto:HomestaTeam@gmail.com)
+- **Email**: [HomestaTeam@gmail.com](mailto:lama.ndarawsheh@gmail.com)
 - **Support**: Open an issue on our [GitHub repository](https://github.com/lamadarawsheh/HomestaFullProject/issues)
 - **Live Demo**: [https://homesta-website-v-1.vercel.app](https://homesta-website-v-1.vercel.app)
 
