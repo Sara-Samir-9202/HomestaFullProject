@@ -56,5 +56,9 @@ To maintain a clean and modular workflow, this project is divided into specializ
 4.  Push to the branch (`git push origin feature/AmazingFeature`).
 5.  Open a Pull Request.
 
+## 👩‍💻 Individual Contribution
+- Sara Samir _ Backend Developer (.NET)  
+  Contributed to building and maintaining RESTful APIs using ASP.NET Core, database integration with SQL Server, and backend logic implementation.
+
 ---
 *Homesta Engineering Team*
